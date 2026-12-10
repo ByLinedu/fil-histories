@@ -931,33 +931,74 @@ async function syncLetterCounter(shouldHit = false) {
       if (currentStep < 4) showStep(currentStep + 1);
     }
 
-    function buildLetterText(fromSample = false) {
-      const t = I18N[currentLang];
-      const customGreeting = document.getElementById('customGreeting')?.value.trim();
-      const customSignoff = document.getElementById('customSignoff')?.value.trim();
-      const customLangName = document.getElementById('customLangName')?.value.trim();
+   function formatIntroPhrase(prefix, text) {
+  const cleaned = text.trim();
+  if (!cleaned) return '';
+  const lower = cleaned.toLowerCase();
+  const alreadyStartsWithIntro =
+    lower.startsWith('me gusta') ||
+    lower.startsWith('nos gusta') ||
+    lower.startsWith('mi deseo') ||
+    lower.startsWith('nuestro deseo') ||
+    lower.startsWith('m\'agrada') ||
+    lower.startsWith('ens agrada') ||
+    lower.startsWith('el meu desig') ||
+    lower.startsWith('el nostre desig');
 
-      const greeting = (currentLang === 'other' && customGreeting)
-        ? customGreeting
-        : t.recipients[selectedRecipient];
+  if (alreadyStartsWithIntro) {
+    return cleaned.charAt(0).toUpperCase() + cleaned.slice(1);
+  }
+  return `${prefix} ${cleaned.charAt(0).toLowerCase() + cleaned.slice(1)}`;
+}
 
-      const name = fromSample ? t.sample.name : document.getElementById('senderName').value.trim();
-      const hobbies = fromSample ? t.sample.hobbies : document.getElementById('hobbiesInput').value.trim();
-      const wishes = fromSample ? t.sample.wishes : document.getElementById('wishesInput').value.trim();
-      const hope = fromSample ? t.sample.hope : document.getElementById('hopeInput').value.trim();
+function buildLetterText(fromSample = false) {
+  const t = I18N[currentLang];
+  const customGreeting = document.getElementById('customGreeting')?.value.trim();
+  const customSignoff = document.getElementById('customSignoff')?.value.trim();
+  const customLangName = document.getElementById('customLangName')?.value.trim();
 
-      const parts = [greeting + ',', ''];
-      parts.push(t.whoLines[selectedWho](name));
+  const greeting = (currentLang === 'other' && customGreeting)
+    ? customGreeting
+    : t.recipients[selectedRecipient];
 
-      if (hobbies) {
-        parts.push('', hobbies.charAt(0).toUpperCase() + hobbies.slice(1));
+  const name = fromSample ? t.sample.name : document.getElementById('senderName').value.trim();
+  const hobbies = fromSample ? t.sample.hobbies : document.getElementById('hobbiesInput').value.trim();
+  const wishes = fromSample ? t.sample.wishes : document.getElementById('wishesInput').value.trim();
+  const hope = fromSample ? t.sample.hope : document.getElementById('hopeInput').value.trim();
+
+  const isFamily = selectedWho === 'familia';
+  const phrases = currentLang === 'va'
+    ? {
+        hobbies: isFamily ? 'Ens agrada molt' : "M'agrada molt",
+        wishes: isFamily ? 'El nostre desig és' : 'El meu desig és',
+        hope: isFamily ? 'També volem demanar' : 'També vull demanar'
       }
-      if (wishes) {
-        parts.push('', wishes.charAt(0).toUpperCase() + wishes.slice(1));
-      }
-      if (hope) {
-        parts.push('', hope.charAt(0).toUpperCase() + hope.slice(1));
-      }
+    : {
+        hobbies: isFamily ? 'Nos gusta mucho' : 'Me gusta mucho',
+        wishes: isFamily ? 'Nuestro deseo es' : 'Mi deseo es',
+        hope: isFamily ? 'También queremos pedir' : 'También quiero pedir'
+      };
+
+  const parts = [greeting + ',', ''];
+  parts.push(t.whoLines[selectedWho](name));
+
+  if (hobbies) {
+    parts.push('', formatIntroPhrase(phrases.hobbies, hobbies));
+  }
+  if (wishes) {
+    parts.push('', formatIntroPhrase(phrases.wishes, wishes));
+  }
+  if (hope) {
+    parts.push('', formatIntroPhrase(phrases.hope, hope));
+  }
+
+  const signoff = (currentLang === 'other' && customSignoff) ? customSignoff : t.signoff;
+  const signature = name || (currentLang === 'va' ? 'Amb molta il·lusió' : 'Con mucha ilusión');
+  const langTag = (currentLang === 'other' && customLangName) ? ` (${customLangName})` : '';
+
+  parts.push('', signoff, `${signature}${langTag}`);
+  return parts.join('\n');
+}
 
       const signoff = (currentLang === 'other' && customSignoff) ? customSignoff : t.signoff;
       const signature = name || (currentLang === 'va' ? 'Amb molta il·lusió' : 'Con mucha ilusión');
