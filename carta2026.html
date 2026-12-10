@@ -75,6 +75,13 @@
       color: var(--muted);
     }
 
+    .counter-pill {
+      font-size: 0.82rem;
+      color: var(--muted);
+      margin-top: 2px;
+      min-height: 1.1em;
+    }
+
     .lang-bar {
       display: flex;
       align-items: center;
@@ -416,6 +423,7 @@
         <div>
           <div class="brand-title">byLinedu</div>
           <div class="brand-sub" id="brandSub">Carta Mágica</div>
+          <div class="counter-pill" id="globalCounterText" aria-live="polite"></div>
         </div>
       </div>
 
@@ -477,29 +485,30 @@
         <h2 id="s1Title">¿Quién escribe y para quién es la carta?</h2>
         <p class="lead" id="s1Sub">Elige quién escribe hoy y a quién quieres enviar tus palabras.</p>
 
-       <label id="whoLabel">¿Quién escribe?</label>
-<div class="choice-group" id="whoGroup">
-  <button type="button" class="choice-card selected" data-who="ninja" onclick="selectWho('ninja')">
-    <span class="choice-emoji" aria-hidden="true">
-      <svg width="28" height="28" viewBox="0 0 32 32">
-        <circle cx="16" cy="16" r="13" fill="#243247" />
-        <rect x="6" y="12" width="20" height="7" rx="3.5" fill="#ffffff" />
-        <circle cx="12.5" cy="15.5" r="1.7" fill="#243247" />
-        <circle cx="19.5" cy="15.5" r="1.7" fill="#243247" />
-        <path d="M7 10.5 H25" stroke="#7db4dc" stroke-width="3" stroke-linecap="round" />
-      </svg>
-    </span>
-    <span id="whoNinjaText">Ninja de byLinedu</span>
-  </button>
-  <button type="button" class="choice-card" data-who="familia" onclick="selectWho('familia')">
-    <span class="choice-emoji">👨‍👩‍👧‍👦</span>
-    <span id="whoFamilyText">Familia</span>
-  </button>
-  <button type="button" class="choice-card" data-who="amistad" onclick="selectWho('amistad')">
-    <span class="choice-emoji">🤝</span>
-    <span id="whoFriendText">Amistad</span>
-  </button>
-</div>
+        <label id="whoLabel">¿Quién escribe?</label>
+        <div class="choice-group" id="whoGroup">
+          <button type="button" class="choice-card selected" data-who="ninja" onclick="selectWho('ninja')">
+            <span class="choice-emoji" aria-hidden="true">
+              <svg width="28" height="28" viewBox="0 0 32 32">
+                <circle cx="16" cy="16" r="13" fill="#243247" />
+                <rect x="6" y="12" width="20" height="7" rx="3.5" fill="#ffffff" />
+                <circle cx="12.5" cy="15.5" r="1.7" fill="#243247" />
+                <circle cx="19.5" cy="15.5" r="1.7" fill="#243247" />
+                <path d="M7 10.5 H25" stroke="#7db4dc" stroke-width="3" stroke-linecap="round" />
+              </svg>
+            </span>
+            <span id="whoNinjaText">Ninja de byLinedu</span>
+          </button>
+          <button type="button" class="choice-card" data-who="familia" onclick="selectWho('familia')">
+            <span class="choice-emoji">👨‍👩‍👧‍👦</span>
+            <span id="whoFamilyText">Familia</span>
+          </button>
+          <button type="button" class="choice-card" data-who="amistad" onclick="selectWho('amistad')">
+            <span class="choice-emoji">🤝</span>
+            <span id="whoFriendText">Amistad</span>
+          </button>
+        </div>
+
         <label id="recipientLabel">¿A quién va dirigida?</label>
         <div class="choice-group" id="recipientGroup">
           <button type="button" class="choice-card selected" data-recipient="papanoel" onclick="selectRecipient('papanoel')">
@@ -588,9 +597,14 @@
   </div>
 
   <script>
+    const COUNTAPI_KEY = 'bylinedu_carta_magica_2026';
+    const COUNTAPI_BASE = 'https://countapi.mileshilliard.com/api/v1';
+    let lastKnownCount = null;
+
     const I18N = {
       es: {
         brandSub: 'Carta Mágica · byLinedu',
+        counterLabel: (n) => `Cartas creadas: ${n}`,
         btnOtherLang: 'Otro idioma',
         welcomeTitle: 'Escribe tu carta con ilusión',
         welcomeLead: 'Un espacio tranquilo y luminoso para que los ninjas, sus familias y sus amistades escriban su carta a Papá Noel o a los Reyes Magos, compartan lo que les gusta y pidan deseos llenos de esperanza.',
@@ -655,6 +669,7 @@
       },
       va: {
         brandSub: 'Carta Màgica · byLinedu',
+        counterLabel: (n) => `Cartes creades: ${n}`,
         btnOtherLang: 'Altre idioma',
         welcomeTitle: 'Escriu la teua carta amb il·lusió',
         welcomeLead: 'Un espai tranquil i lluminós perquè els ninjas, les seues famílies i les seues amistats escriguen la carta al Pare Noel o als Reis Mags, compartisquen el que els agrada i demanen desitjos plens d’esperança.',
@@ -719,6 +734,7 @@
       },
       other: {
         brandSub: 'Carta Mágica · byLinedu',
+        counterLabel: (n) => `Cartas creadas: ${n}`,
         btnOtherLang: 'Otro idioma',
         welcomeTitle: 'Escribe tu carta con ilusión',
         welcomeLead: 'Un espacio tranquilo y luminoso para que los ninjas, sus familias y sus amistades escriban su carta a Papá Noel o a los Reyes Magos. Puedes escribir en el idioma que prefieras.',
@@ -788,6 +804,29 @@
     let selectedWho = 'ninja';
     let selectedRecipient = 'papanoel';
 
+    function renderCounterDisplay() {
+      const el = document.getElementById('globalCounterText');
+      if (!el || typeof lastKnownCount !== 'number' || Number.isNaN(lastKnownCount)) return;
+      el.textContent = I18N[currentLang].counterLabel(lastKnownCount);
+    }
+
+    async function syncLetterCounter(shouldHit = false) {
+      try {
+        const mode = shouldHit ? 'hit' : 'get';
+        const url = `${COUNTAPI_BASE}/${mode}/${encodeURIComponent(COUNTAPI_KEY)}`;
+        const res = await fetch(url, { cache: 'no-store' });
+        if (!res.ok) return;
+        const data = await res.json();
+        const num = Number(data?.value);
+        if (!Number.isNaN(num)) {
+          lastKnownCount = num;
+          renderCounterDisplay();
+        }
+      } catch (err) {
+        // Sin conexión o bloqueado: la carta sigue funcionando igual
+      }
+    }
+
     function setLang(lang) {
       currentLang = lang;
       document.querySelectorAll('.lang-btn').forEach(btn => {
@@ -825,6 +864,7 @@
         if (el && t[id]) el.textContent = t[id];
       });
       document.getElementById('stepCounter').textContent = t.stepCounter(currentStep);
+      renderCounterDisplay();
 
       renderChips('hobbyChips', t.chipsHobbies, 'hobbiesInput');
       renderChips('wishChips', t.chipsWishes, 'wishesInput');
@@ -933,6 +973,7 @@
       document.getElementById('welcomeView').classList.add('hidden');
       document.getElementById('finalView').classList.remove('hidden');
       window.scrollTo({ top: 0, behavior: 'smooth' });
+      syncLetterCounter(true);
     }
 
     function showSampleFinalLetter() {
@@ -987,6 +1028,7 @@
     }
 
     renderTexts();
+    syncLetterCounter(false);
   </script>
 </body>
 </html>
