@@ -477,22 +477,29 @@
         <h2 id="s1Title">¿Quién escribe y para quién es la carta?</h2>
         <p class="lead" id="s1Sub">Elige quién escribe hoy y a quién quieres enviar tus palabras.</p>
 
-        <label id="whoLabel">¿Quién escribe?</label>
-        <div class="choice-group" id="whoGroup">
-          <button type="button" class="choice-card selected" data-who="ninja" onclick="selectWho('ninja')">
-            <span class="choice-emoji">🥷</span>
-            <span id="whoNinjaText">Ninja de byLinedu</span>
-          </button>
-          <button type="button" class="choice-card" data-who="familia" onclick="selectWho('familia')">
-            <span class="choice-emoji">👨‍👩‍👧‍👦</span>
-            <span id="whoFamilyText">Familia</span>
-          </button>
-          <button type="button" class="choice-card" data-who="amistad" onclick="selectWho('amistad')">
-            <span class="choice-emoji">🤝</span>
-            <span id="whoFriendText">Amistad</span>
-          </button>
-        </div>
-
+       <label id="whoLabel">¿Quién escribe?</label>
+<div class="choice-group" id="whoGroup">
+  <button type="button" class="choice-card selected" data-who="ninja" onclick="selectWho('ninja')">
+    <span class="choice-emoji" aria-hidden="true">
+      <svg width="28" height="28" viewBox="0 0 32 32">
+        <circle cx="16" cy="16" r="13" fill="#243247" />
+        <rect x="6" y="12" width="20" height="7" rx="3.5" fill="#ffffff" />
+        <circle cx="12.5" cy="15.5" r="1.7" fill="#243247" />
+        <circle cx="19.5" cy="15.5" r="1.7" fill="#243247" />
+        <path d="M7 10.5 H25" stroke="#7db4dc" stroke-width="3" stroke-linecap="round" />
+      </svg>
+    </span>
+    <span id="whoNinjaText">Ninja de byLinedu</span>
+  </button>
+  <button type="button" class="choice-card" data-who="familia" onclick="selectWho('familia')">
+    <span class="choice-emoji">👨‍👩‍👧‍👦</span>
+    <span id="whoFamilyText">Familia</span>
+  </button>
+  <button type="button" class="choice-card" data-who="amistad" onclick="selectWho('amistad')">
+    <span class="choice-emoji">🤝</span>
+    <span id="whoFriendText">Amistad</span>
+  </button>
+</div>
         <label id="recipientLabel">¿A quién va dirigida?</label>
         <div class="choice-group" id="recipientGroup">
           <button type="button" class="choice-card selected" data-recipient="papanoel" onclick="selectRecipient('papanoel')">
