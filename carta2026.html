@@ -412,7 +412,7 @@
   <div class="app">
     <header class="topbar">
       <div class="brand">
-        <svg width="42" height="42" viewBox="0 0 48 48" aria-label="Logo byLinedu">
+        <svg width="42" height="42" viewBox="0 0 48 48" aria-label="Logo ByLinedu">
           <rect x="2" y="2" width="44" height="44" rx="14" fill="#7db4dc" />
           <rect x="8" y="8" width="32" height="32" rx="10" fill="#ffffff" />
           <circle cx="18" cy="24" r="5" fill="#7db4dc" />
@@ -599,6 +599,7 @@
   <script>
     const COUNTAPI_KEY = 'bylinedu_carta_magica_2026';
     const COUNTAPI_BASE = 'https://countapi.mileshilliard.com/api/v1';
+    const COUNTER_OFFSET = 26;
     let lastKnownCount = null;
 
     const I18N = {
@@ -810,22 +811,22 @@
       el.textContent = I18N[currentLang].counterLabel(lastKnownCount);
     }
 
-    async function syncLetterCounter(shouldHit = false) {
-      try {
-        const mode = shouldHit ? 'hit' : 'get';
-        const url = `${COUNTAPI_BASE}/${mode}/${encodeURIComponent(COUNTAPI_KEY)}`;
-        const res = await fetch(url, { cache: 'no-store' });
-        if (!res.ok) return;
-        const data = await res.json();
-        const num = Number(data?.value);
-        if (!Number.isNaN(num)) {
-          lastKnownCount = num;
-          renderCounterDisplay();
-        }
-      } catch (err) {
-        // Sin conexión o bloqueado: la carta sigue funcionando igual
-      }
+async function syncLetterCounter(shouldHit = false) {
+  try {
+    const mode = shouldHit ? 'hit' : 'get';
+    const url = `${COUNTAPI_BASE}/${mode}/${encodeURIComponent(COUNTAPI_KEY)}`;
+    const res = await fetch(url, { cache: 'no-store' });
+    if (!res.ok) return;
+    const data = await res.json();
+    const apiValue = Number(data?.value);
+    if (!Number.isNaN(apiValue)) {
+      lastKnownCount = apiValue + COUNTER_OFFSET;
+      renderCounterDisplay();
     }
+  } catch (err) {
+    // Sin conexión o bloqueado: la carta sigue funcionando igual
+  }
+}
 
     function setLang(lang) {
       currentLang = lang;
