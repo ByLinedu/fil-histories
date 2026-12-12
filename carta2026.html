@@ -122,6 +122,37 @@
       box-shadow: 0 12px 32px rgba(36, 50, 71, 0.07);
     }
 
+    .magic-scene-banner {
+      border-radius: 18px;
+      overflow: hidden;
+      border: 1.5px solid #e4dcc8;
+      background: linear-gradient(135deg, #eef6fc 0%, #fffaf0 55%, #f5f3fb 100%);
+      margin-bottom: 20px;
+      box-shadow: 0 6px 18px rgba(36, 50, 71, 0.05);
+    }
+
+    .magic-scene-banner svg {
+      display: block;
+      width: 100%;
+      height: auto;
+      max-height: 175px;
+    }
+
+    .letter-scene-header {
+      border-radius: 14px;
+      overflow: hidden;
+      border: 1.5px solid #edd9b0;
+      background: #fffdf8;
+      margin-bottom: 14px;
+    }
+
+    .letter-scene-header svg {
+      display: block;
+      width: 100%;
+      height: auto;
+      max-height: 118px;
+    }
+
     h1, h2, h3 {
       font-family: 'Orbitron', sans-serif;
       margin-top: 0;
@@ -385,18 +416,21 @@
 
     @media print {
       @page {
-        margin: 16mm;
+        margin: 14mm;
       }
       body {
         background: #fff !important;
         padding: 0 !important;
         color: #243247 !important;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
       }
       .topbar,
       #welcomeView,
       #wizardView,
       #finalHeading,
       #finalSub,
+      .letter-header-badge,
       .letter-editor,
       .no-print {
         display: none !important;
@@ -412,20 +446,31 @@
         background: #fff !important;
       }
       .letter-sheet {
-        border: 1.5px solid #e5d2a8 !important;
+        border: 1.5px solid #d7be8c !important;
         box-shadow: none !important;
         background: #fff !important;
-        padding: 20px !important;
+        padding: 16px 18px !important;
         margin-top: 0 !important;
         overflow: visible !important;
+      }
+      .letter-scene-header {
+        display: block !important;
+        border: 1.5px solid #243247 !important;
+        background: #fffdf8 !important;
+        margin-bottom: 12px !important;
+        break-inside: avoid;
+        page-break-inside: avoid;
+      }
+      .letter-scene-header svg {
+        max-height: 98px !important;
       }
       .print-letter-full {
         display: block !important;
         white-space: pre-wrap !important;
         word-break: break-word !important;
         font-family: 'Roboto', sans-serif !important;
-        font-size: 1.05rem !important;
-        line-height: 1.75 !important;
+        font-size: 1.03rem !important;
+        line-height: 1.72 !important;
         color: #243247 !important;
         overflow: visible !important;
       }
@@ -460,6 +505,82 @@
 
     <!-- PANTALLA 1: BIENVENIDA -->
     <section class="card" id="welcomeView">
+      <div class="magic-scene-banner" aria-hidden="true">
+        <svg viewBox="0 0 720 175" role="img" aria-label="Ilustración navideña con Papá Noel, Reyes Magos, estrellas y deseos">
+          <defs>
+            <linearGradient id="skyGrad" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#e3f1fb" />
+              <stop offset="55%" stop-color="#fff8e7" />
+              <stop offset="100%" stop-color="#f1effb" />
+            </linearGradient>
+          </defs>
+          <rect x="0" y="0" width="720" height="175" fill="url(#skyGrad)" />
+
+          <!-- Estrellas y nieve suave -->
+          <circle cx="64" cy="34" r="3" fill="#7db4dc" />
+          <circle cx="152" cy="28" r="2.5" fill="#ffc887" />
+          <circle cx="242" cy="40" r="3.5" fill="#afafc8" />
+          <circle cx="478" cy="32" r="3" fill="#ffc887" />
+          <circle cx="574" cy="26" r="2.5" fill="#7db4dc" />
+          <circle cx="662" cy="42" r="3.5" fill="#afafc8" />
+
+          <!-- Colina base suave -->
+          <path d="M0 148 Q180 124 360 144 T720 136 L720 175 L0 175 Z" fill="#ffffff" opacity="0.88" />
+
+          <!-- Izquierda: Motivo Papá Noel (gorro amable y regalo con lazo) -->
+          <g transform="translate(88, 34)">
+            <path d="M18 68 C20 34, 46 20, 74 34 L62 68 Z" fill="#ffc887" stroke="#243247" stroke-width="2.6" stroke-linejoin="round" />
+            <rect x="14" y="65" width="54" height="14" rx="7" fill="#ffffff" stroke="#243247" stroke-width="2.6" />
+            <circle cx="77" cy="36" r="9" fill="#ffffff" stroke="#243247" stroke-width="2.6" />
+            <!-- Cajita de regalo -->
+            <rect x="84" y="76" width="38" height="32" rx="6" fill="#7db4dc" stroke="#243247" stroke-width="2.4" />
+            <path d="M103 76 V108 M84 90 H122" stroke="#243247" stroke-width="2.2" />
+            <path d="M103 76 C97 67, 89 69, 93 76 C97 76, 103 76, 103 76 Z M103 76 C109 67, 117 69, 113 76" fill="#fad791" stroke="#243247" stroke-width="2" />
+          </g>
+
+          <!-- Centro: Arbolito, sobre mágico y estrella fugaz -->
+          <g transform="translate(275, 22)">
+            <!-- Estrella fugaz central -->
+            <path d="M55 24 L135 16" stroke="#ffc887" stroke-width="3" stroke-linecap="round" stroke-dasharray="2 7" />
+            <polygon points="145,10 149,19 159,20 151,26 154,36 145,30 136,36 139,26 131,20 141,19" fill="#fad791" stroke="#243247" stroke-width="2.2" stroke-linejoin="round" />
+
+            <!-- Arbolito navideño sencillo -->
+            <rect x="52" y="114" width="14" height="14" rx="3" fill="#afafc8" stroke="#243247" stroke-width="2.4" />
+            <polygon points="59,36 34,74 84,74" fill="#7db4dc" stroke="#243247" stroke-width="2.4" stroke-linejoin="round" />
+            <polygon points="59,58 28,96 90,96" fill="#7db4dc" stroke="#243247" stroke-width="2.4" stroke-linejoin="round" />
+            <polygon points="59,78 24,116 94,116" fill="#7db4dc" stroke="#243247" stroke-width="2.4" stroke-linejoin="round" />
+            <circle cx="50" cy="88" r="4" fill="#fad791" stroke="#243247" stroke-width="1.6" />
+            <circle cx="69" cy="102" r="4" fill="#ffc887" stroke="#243247" stroke-width="1.6" />
+            <circle cx="44" cy="108" r="4" fill="#ffffff" stroke="#243247" stroke-width="1.6" />
+
+            <!-- Sobre mágico -->
+            <g transform="translate(108, 66)">
+              <rect x="0" y="8" width="66" height="44" rx="8" fill="#ffffff" stroke="#243247" stroke-width="2.5" />
+              <path d="M3 11 L33 34 L63 11" fill="none" stroke="#243247" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" />
+              <circle cx="33" cy="34" r="6" fill="#ffc887" stroke="#243247" stroke-width="2" />
+            </g>
+          </g>
+
+          <!-- Derecha: Motivo Reyes Magos (tres coronas reales y estrella de Oriente) -->
+          <g transform="translate(495, 34)">
+            <!-- Estrella guía -->
+            <polygon points="72,12 75,20 84,21 77,26 79,35 72,30 65,35 67,26 60,21 69,20" fill="#fad791" stroke="#243247" stroke-width="2.2" stroke-linejoin="round" />
+
+            <!-- Corona 1 -->
+            <path d="M10 96 L6 66 L22 78 L30 62 L38 78 L54 66 L50 96 Z" fill="#fad791" stroke="#243247" stroke-width="2.4" stroke-linejoin="round" />
+            <rect x="10" y="96" width="40" height="8" rx="4" fill="#ffc887" stroke="#243247" stroke-width="2.2" />
+
+            <!-- Corona 2 (central ligeramente más alta) -->
+            <path d="M56 98 L52 62 L68 76 L76 58 L84 76 L100 62 L96 98 Z" fill="#ffc887" stroke="#243247" stroke-width="2.4" stroke-linejoin="round" />
+            <rect x="56" y="98" width="40" height="8" rx="4" fill="#fad791" stroke="#243247" stroke-width="2.2" />
+
+            <!-- Corona 3 -->
+            <path d="M102 96 L98 66 L114 78 L122 62 L130 78 L146 66 L142 96 Z" fill="#fad791" stroke="#243247" stroke-width="2.4" stroke-linejoin="round" />
+            <rect x="102" y="96" width="40" height="8" rx="4" fill="#ffc887" stroke="#243247" stroke-width="2.2" />
+          </g>
+        </svg>
+      </div>
+
       <h1 id="welcomeTitle">Escribe tu carta con ilusión</h1>
       <p class="lead" id="welcomeLead">
         Un espacio tranquilo y luminoso para que los ninjas, sus familias y sus amistades escriban su carta a Papá Noel o a los Reyes Magos, compartan lo que les gusta y pidan deseos llenos de esperanza.
@@ -604,6 +725,38 @@
       <p class="lead" id="finalSub">Ya está lista. Puedes leerla con calma, retocar cualquier palabra, copiarla, guardarla o imprimirla.</p>
 
       <div class="letter-sheet" id="letterSheet">
+        <div class="letter-scene-header" aria-hidden="true">
+          <svg viewBox="0 0 720 112" role="img" aria-label="Encabezado ilustrado de la carta mágica">
+            <rect x="0" y="0" width="720" height="112" fill="#fffdf8" />
+            <line x1="24" y1="96" x2="696" y2="96" stroke="#edd9b0" stroke-width="2" />
+
+            <!-- Izquierda: Gorro de Papá Noel y estrella -->
+            <g transform="translate(42, 16)">
+              <path d="M12 58 C14 28, 36 16, 60 28 L50 58 Z" fill="#ffc887" stroke="#243247" stroke-width="2.4" stroke-linejoin="round" />
+              <rect x="9" y="55" width="44" height="11" rx="5.5" fill="#ffffff" stroke="#243247" stroke-width="2.4" />
+              <circle cx="63" cy="30" r="7.5" fill="#ffffff" stroke="#243247" stroke-width="2.4" />
+              <polygon points="94,18 96.5,24 103,24.8 98,29 99.5,35.5 94,32 88.5,35.5 90,29 85,24.8 91.5,24" fill="#fad791" stroke="#243247" stroke-width="2" stroke-linejoin="round" />
+            </g>
+
+            <!-- Centro: Sobre y motivos navideños -->
+            <g transform="translate(290, 18)">
+              <polygon points="70,8 73,16 82,17 75,22 77,31 70,26 63,31 65,22 58,17 67,16" fill="#fad791" stroke="#243247" stroke-width="2.2" stroke-linejoin="round" />
+              <rect x="34" y="34" width="72" height="42" rx="7" fill="#eef6fc" stroke="#243247" stroke-width="2.4" />
+              <path d="M37 37 L70 59 L103 37" fill="none" stroke="#243247" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
+              <circle cx="16" cy="54" r="6" fill="#7db4dc" stroke="#243247" stroke-width="2" />
+              <circle cx="124" cy="54" r="6" fill="#ffc887" stroke="#243247" stroke-width="2" />
+            </g>
+
+            <!-- Derecha: Tres coronas de los Reyes Magos -->
+            <g transform="translate(505, 20)">
+              <path d="M12 64 L9 40 L21 49 L27 37 L33 49 L45 40 L42 64 Z" fill="#fad791" stroke="#243247" stroke-width="2.2" stroke-linejoin="round" />
+              <path d="M52 66 L49 38 L61 48 L67 35 L73 48 L85 38 L82 66 Z" fill="#ffc887" stroke="#243247" stroke-width="2.2" stroke-linejoin="round" />
+              <path d="M92 64 L89 40 L101 49 L107 37 L113 49 L125 40 L122 64 Z" fill="#fad791" stroke="#243247" stroke-width="2.2" stroke-linejoin="round" />
+              <polygon points="148,16 150.5,22 157,22.8 152,27 153.5,33.5 148,30 142.5,33.5 144,27 139,22.8 145.5,22" fill="#7db4dc" stroke="#243247" stroke-width="2" stroke-linejoin="round" />
+            </g>
+          </svg>
+        </div>
+
         <span class="letter-header-badge" id="finalBadge">ByLinedu · Carta Mágica</span>
         <textarea class="letter-editor" id="finalLetterText" aria-label="Carta final"></textarea>
         <div class="print-letter-full" id="printLetterFull" aria-hidden="true"></div>
