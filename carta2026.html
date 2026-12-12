@@ -366,6 +366,21 @@
       border-color: var(--lavender);
     }
 
+    .btn-audio {
+      background: #e8f2fa;
+      color: var(--ink);
+      border: 1.5px solid var(--blue);
+    }
+
+    .btn-audio:hover {
+      background: #d7eaf8;
+    }
+
+    .btn-audio.speaking {
+      background: var(--blue);
+      color: #fff;
+    }
+
     .letter-sheet {
       background: linear-gradient(180deg, #fffdf9 0%, #fffaf0 100%);
       border: 2px solid var(--cream);
@@ -516,7 +531,6 @@
           </defs>
           <rect x="0" y="0" width="720" height="175" fill="url(#skyGrad)" />
 
-          <!-- Estrellas y nieve suave -->
           <circle cx="64" cy="34" r="3" fill="#7db4dc" />
           <circle cx="152" cy="28" r="2.5" fill="#ffc887" />
           <circle cx="242" cy="40" r="3.5" fill="#afafc8" />
@@ -524,27 +538,21 @@
           <circle cx="574" cy="26" r="2.5" fill="#7db4dc" />
           <circle cx="662" cy="42" r="3.5" fill="#afafc8" />
 
-          <!-- Colina base suave -->
           <path d="M0 148 Q180 124 360 144 T720 136 L720 175 L0 175 Z" fill="#ffffff" opacity="0.88" />
 
-          <!-- Izquierda: Motivo Papá Noel (gorro amable y regalo con lazo) -->
           <g transform="translate(88, 34)">
             <path d="M18 68 C20 34, 46 20, 74 34 L62 68 Z" fill="#ffc887" stroke="#243247" stroke-width="2.6" stroke-linejoin="round" />
             <rect x="14" y="65" width="54" height="14" rx="7" fill="#ffffff" stroke="#243247" stroke-width="2.6" />
             <circle cx="77" cy="36" r="9" fill="#ffffff" stroke="#243247" stroke-width="2.6" />
-            <!-- Cajita de regalo -->
             <rect x="84" y="76" width="38" height="32" rx="6" fill="#7db4dc" stroke="#243247" stroke-width="2.4" />
             <path d="M103 76 V108 M84 90 H122" stroke="#243247" stroke-width="2.2" />
             <path d="M103 76 C97 67, 89 69, 93 76 C97 76, 103 76, 103 76 Z M103 76 C109 67, 117 69, 113 76" fill="#fad791" stroke="#243247" stroke-width="2" />
           </g>
 
-          <!-- Centro: Arbolito, sobre mágico y estrella fugaz -->
           <g transform="translate(275, 22)">
-            <!-- Estrella fugaz central -->
             <path d="M55 24 L135 16" stroke="#ffc887" stroke-width="3" stroke-linecap="round" stroke-dasharray="2 7" />
             <polygon points="145,10 149,19 159,20 151,26 154,36 145,30 136,36 139,26 131,20 141,19" fill="#fad791" stroke="#243247" stroke-width="2.2" stroke-linejoin="round" />
 
-            <!-- Arbolito navideño sencillo -->
             <rect x="52" y="114" width="14" height="14" rx="3" fill="#afafc8" stroke="#243247" stroke-width="2.4" />
             <polygon points="59,36 34,74 84,74" fill="#7db4dc" stroke="#243247" stroke-width="2.4" stroke-linejoin="round" />
             <polygon points="59,58 28,96 90,96" fill="#7db4dc" stroke="#243247" stroke-width="2.4" stroke-linejoin="round" />
@@ -553,7 +561,6 @@
             <circle cx="69" cy="102" r="4" fill="#ffc887" stroke="#243247" stroke-width="1.6" />
             <circle cx="44" cy="108" r="4" fill="#ffffff" stroke="#243247" stroke-width="1.6" />
 
-            <!-- Sobre mágico -->
             <g transform="translate(108, 66)">
               <rect x="0" y="8" width="66" height="44" rx="8" fill="#ffffff" stroke="#243247" stroke-width="2.5" />
               <path d="M3 11 L33 34 L63 11" fill="none" stroke="#243247" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" />
@@ -561,20 +568,15 @@
             </g>
           </g>
 
-          <!-- Derecha: Motivo Reyes Magos (tres coronas reales y estrella de Oriente) -->
           <g transform="translate(495, 34)">
-            <!-- Estrella guía -->
             <polygon points="72,12 75,20 84,21 77,26 79,35 72,30 65,35 67,26 60,21 69,20" fill="#fad791" stroke="#243247" stroke-width="2.2" stroke-linejoin="round" />
 
-            <!-- Corona 1 -->
             <path d="M10 96 L6 66 L22 78 L30 62 L38 78 L54 66 L50 96 Z" fill="#fad791" stroke="#243247" stroke-width="2.4" stroke-linejoin="round" />
             <rect x="10" y="96" width="40" height="8" rx="4" fill="#ffc887" stroke="#243247" stroke-width="2.2" />
 
-            <!-- Corona 2 (central ligeramente más alta) -->
             <path d="M56 98 L52 62 L68 76 L76 58 L84 76 L100 62 L96 98 Z" fill="#ffc887" stroke="#243247" stroke-width="2.4" stroke-linejoin="round" />
             <rect x="56" y="98" width="40" height="8" rx="4" fill="#fad791" stroke="#243247" stroke-width="2.2" />
 
-            <!-- Corona 3 -->
             <path d="M102 96 L98 66 L114 78 L122 62 L130 78 L146 66 L142 96 Z" fill="#fad791" stroke="#243247" stroke-width="2.4" stroke-linejoin="round" />
             <rect x="102" y="96" width="40" height="8" rx="4" fill="#ffc887" stroke="#243247" stroke-width="2.2" />
           </g>
@@ -730,7 +732,6 @@
             <rect x="0" y="0" width="720" height="112" fill="#fffdf8" />
             <line x1="24" y1="96" x2="696" y2="96" stroke="#edd9b0" stroke-width="2" />
 
-            <!-- Izquierda: Gorro de Papá Noel y estrella -->
             <g transform="translate(42, 16)">
               <path d="M12 58 C14 28, 36 16, 60 28 L50 58 Z" fill="#ffc887" stroke="#243247" stroke-width="2.4" stroke-linejoin="round" />
               <rect x="9" y="55" width="44" height="11" rx="5.5" fill="#ffffff" stroke="#243247" stroke-width="2.4" />
@@ -738,7 +739,6 @@
               <polygon points="94,18 96.5,24 103,24.8 98,29 99.5,35.5 94,32 88.5,35.5 90,29 85,24.8 91.5,24" fill="#fad791" stroke="#243247" stroke-width="2" stroke-linejoin="round" />
             </g>
 
-            <!-- Centro: Sobre y motivos navideños -->
             <g transform="translate(290, 18)">
               <polygon points="70,8 73,16 82,17 75,22 77,31 70,26 63,31 65,22 58,17 67,16" fill="#fad791" stroke="#243247" stroke-width="2.2" stroke-linejoin="round" />
               <rect x="34" y="34" width="72" height="42" rx="7" fill="#eef6fc" stroke="#243247" stroke-width="2.4" />
@@ -747,7 +747,6 @@
               <circle cx="124" cy="54" r="6" fill="#ffc887" stroke="#243247" stroke-width="2" />
             </g>
 
-            <!-- Derecha: Tres coronas de los Reyes Magos -->
             <g transform="translate(505, 20)">
               <path d="M12 64 L9 40 L21 49 L27 37 L33 49 L45 40 L42 64 Z" fill="#fad791" stroke="#243247" stroke-width="2.2" stroke-linejoin="round" />
               <path d="M52 66 L49 38 L61 48 L67 35 L73 48 L85 38 L82 66 Z" fill="#ffc887" stroke="#243247" stroke-width="2.2" stroke-linejoin="round" />
@@ -763,6 +762,8 @@
       </div>
 
       <div class="actions no-print">
+        <button type="button" class="btn btn-audio" onclick="toggleSpeakFinalLetter()" id="btnListen">Escuchar carta</button>
+        <button type="button" class="btn btn-secondary hidden" onclick="stopSpeakingLetter(true)" id="btnStopAudio">Detener audio</button>
         <button type="button" class="btn btn-primary" onclick="copyFinalLetter()" id="btnCopy">Copiar carta</button>
         <button type="button" class="btn btn-warm" onclick="downloadFinalLetter()" id="btnDownload">Guardar archivo (.txt)</button>
         <button type="button" class="btn btn-secondary" onclick="printFinalLetter()" id="btnPrint">Imprimir carta</button>
@@ -770,7 +771,7 @@
         <button type="button" class="btn btn-secondary" onclick="resetAll()" id="btnRestart">Escribir otra carta</button>
       </div>
 
-      <div class="status-note no-print" id="statusNote" role="status"></div>
+      <div class="status-note no-print" id="statusNote" role="status" aria-live="polite"></div>
     </section>
   </div>
 
@@ -822,6 +823,8 @@
         btnGenerate: 'Ver mi carta final',
         finalHeading: 'Tu carta final',
         finalSub: 'Ya está lista. Puedes leerla con calma, retocar cualquier palabra, copiarla, guardarla o imprimirla.',
+        btnListen: 'Escuchar carta',
+        btnStopAudio: 'Detener audio',
         btnCopy: 'Copiar carta',
         btnDownload: 'Guardar archivo (.txt)',
         btnPrint: 'Imprimir carta',
@@ -829,6 +832,9 @@
         btnRestart: 'Escribir otra carta',
         copiedMsg: 'Carta copiada al portapapeles.',
         downloadedMsg: 'Carta descargada en tu dispositivo.',
+        speakingMsg: 'Leyendo la carta en voz alta...',
+        stoppedMsg: 'Lectura en voz alta detenida.',
+        noSpeechSupportMsg: 'Este navegador o dispositivo no admite lectura en voz alta.',
         chipsHobbies: ['Programar y crear juegos', 'Dibujar y manualidades', 'Leer historias', 'Jugar en equipo', 'Música y baile', 'Naturaleza y animales'],
         chipsWishes: ['Aprender algo nuevo', 'Un proyecto creativo', 'Compartir más tiempo juntos', 'Un libro o juego', 'Descubrir un reto nuevo'],
         chipsHope: ['Mucha alegría y paz', 'Amistad y compañerismo', 'Ilusión para todo el año', 'Cuidar el planeta y a quienes nos rodean'],
@@ -894,6 +900,8 @@
         btnGenerate: 'Veure la meua carta final',
         finalHeading: 'La teua carta final',
         finalSub: 'Ja està a punt. Pots llegir-la amb calma, retocar qualsevol paraula, copiar-la, guardar-la o imprimir-la.',
+        btnListen: 'Escoltar carta',
+        btnStopAudio: 'Aturar àudio',
         btnCopy: 'Copiar carta',
         btnDownload: 'Guardar fitxer (.txt)',
         btnPrint: 'Imprimir carta',
@@ -901,6 +909,9 @@
         btnRestart: 'Escriure una atra carta',
         copiedMsg: 'Carta copiada al porta-retalls.',
         downloadedMsg: 'Carta descarregada al teu dispositiu.',
+        speakingMsg: 'Llegint la carta en veu alta...',
+        stoppedMsg: 'Lectura en veu alta aturada.',
+        noSpeechSupportMsg: 'Este navegador o dispositiu no admet lectura en veu alta.',
         chipsHobbies: ['Programar i crear jocs', 'Dibuixar i manualitats', 'Llegir històries', 'Jugar en equip', 'Música i ball', 'Natura i animals'],
         chipsWishes: ['Aprendre quelcom nou', 'Un projecte creatiu', 'Compartir més temps junts', 'Un llibre o joc', 'Descobrir un repte nou'],
         chipsHope: ['Molta alegria i pau', 'Amistat i companyonia', 'Il·lusió per a tot l’any', 'Cuidar el planeta i qui ens envolta'],
@@ -1056,7 +1067,7 @@
         's3Title', 's3Sub', 'wishChipsLabel', 'wishesInputLabel',
         's4Title', 's4Sub', 'hopeChipsLabel', 'hopeInputLabel',
         'btnPrev', 'btnNext', 'btnGenerate',
-        'finalHeading', 'finalSub', 'btnCopy', 'btnDownload', 'btnPrint',
+        'finalHeading', 'finalSub', 'btnListen', 'btnStopAudio', 'btnCopy', 'btnDownload', 'btnPrint',
         'btnBackAnswers', 'btnRestart'
       ];
       ids.forEach(id => {
@@ -1207,13 +1218,139 @@
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
+    let isSpeakingLetter = false;
+
+    function getSpeechLangCode() {
+      if (currentLang === 'es') return 'es-ES';
+      if (currentLang === 'va') return 'ca-ES';
+      return document.documentElement.lang || 'es-ES';
+    }
+
+    function pickVoiceForLang(langCode) {
+      if (!('speechSynthesis' in window)) return null;
+      const voices = window.speechSynthesis.getVoices() || [];
+      if (!voices.length) return null;
+      const prefix = langCode.split('-')[0].toLowerCase();
+      return (
+        voices.find(v => v.lang && v.lang.toLowerCase() === langCode.toLowerCase()) ||
+        voices.find(v => v.lang && v.lang.toLowerCase().startsWith(prefix)) ||
+        null
+      );
+    }
+
+    function updateAudioUiState(speaking) {
+      isSpeakingLetter = speaking;
+      const listenBtn = document.getElementById('btnListen');
+      const stopBtn = document.getElementById('btnStopAudio');
+      if (listenBtn) {
+        listenBtn.classList.toggle('speaking', speaking);
+        listenBtn.setAttribute('aria-pressed', speaking ? 'true' : 'false');
+      }
+      if (stopBtn) {
+        stopBtn.classList.toggle('hidden', !speaking);
+      }
+    }
+
+    function stopSpeakingLetter(showNote = false) {
+      if ('speechSynthesis' in window) {
+        try {
+          window.speechSynthesis.cancel();
+        } catch (e) {}
+      }
+      const wasSpeaking = isSpeakingLetter;
+      updateAudioUiState(false);
+      if (showNote && wasSpeaking) {
+        const note = document.getElementById('statusNote');
+        if (note) note.textContent = I18N[currentLang].stoppedMsg;
+      }
+    }
+
+    function splitTextForSpeech(text) {
+      const paragraphs = (text || '')
+        .split(/\n+/)
+        .map(p => p.trim())
+        .filter(Boolean);
+      const chunks = [];
+      paragraphs.forEach(p => {
+        if (p.length <= 220) {
+          chunks.push(p);
+        } else {
+          const sentences = p.match(/[^.!?…]+[.!?…]*|[^.!?…]+$/g) || [p];
+          sentences.forEach(s => {
+            const trimmed = s.trim();
+            if (trimmed) chunks.push(trimmed);
+          });
+        }
+      });
+      return chunks;
+    }
+
+    function toggleSpeakFinalLetter() {
+      if (isSpeakingLetter) {
+        stopSpeakingLetter(true);
+        return;
+      }
+
+      const note = document.getElementById('statusNote');
+      if (!('speechSynthesis' in window) || typeof SpeechSynthesisUtterance === 'undefined') {
+        if (note) note.textContent = I18N[currentLang].noSpeechSupportMsg;
+        return;
+      }
+
+      const text = (document.getElementById('finalLetterText')?.value || '').trim();
+      if (!text) return;
+
+      stopSpeakingLetter(false);
+
+      const chunks = splitTextForSpeech(text);
+      if (!chunks.length) return;
+
+      const langCode = getSpeechLangCode();
+      const voice = pickVoiceForLang(langCode);
+
+      updateAudioUiState(true);
+      if (note) note.textContent = I18N[currentLang].speakingMsg;
+
+      chunks.forEach((chunk, index) => {
+        const utterance = new SpeechSynthesisUtterance(chunk);
+        utterance.lang = langCode;
+        utterance.rate = 0.95;
+        utterance.pitch = 1;
+        if (voice) utterance.voice = voice;
+
+        if (index === chunks.length - 1) {
+          utterance.onend = () => {
+            updateAudioUiState(false);
+            if (note && note.textContent === I18N[currentLang].speakingMsg) {
+              note.textContent = '';
+            }
+          };
+        }
+
+        utterance.onerror = (ev) => {
+          if (ev && ev.error === 'interrupted') return;
+          updateAudioUiState(false);
+        };
+
+        window.speechSynthesis.speak(utterance);
+      });
+    }
+
+    if ('speechSynthesis' in window && typeof window.speechSynthesis.addEventListener === 'function') {
+      window.speechSynthesis.addEventListener('voiceschanged', () => {
+        // Voces cargadas de forma asíncrona en algunos navegadores de móvil y ordenador
+      });
+    }
+
     function backToEditAnswers() {
+      stopSpeakingLetter(false);
       document.getElementById('finalView').classList.add('hidden');
       document.getElementById('wizardView').classList.remove('hidden');
       showStep(4);
     }
 
     function resetAll() {
+      stopSpeakingLetter(false);
       ['senderName', 'hobbiesInput', 'wishesInput', 'hopeInput', 'finalLetterText', 'statusNote'].forEach(id => {
         const el = document.getElementById(id);
         if (el) el.value = '';
@@ -1250,6 +1387,7 @@
     }
 
     function printFinalLetter() {
+      stopSpeakingLetter(false);
       const editor = document.getElementById('finalLetterText');
       const printBox = document.getElementById('printLetterFull');
       if (editor && printBox) {
@@ -1273,6 +1411,7 @@
       }
       syncLetterCounter(false);
     });
+    window.addEventListener('beforeunload', () => stopSpeakingLetter(false));
   </script>
 </body>
 </html>
