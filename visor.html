@@ -74,6 +74,7 @@
       blasco: {
         nombre: "Vicente Blasco Ibáñez",
         img: "https://bylinedu.github.io/fil-histories/pattern-bylinedu.png",
+        imgAlt: "",
         site: ""
       }
     };
@@ -84,6 +85,7 @@
 
     const nombre = params.get("nombre") || preset?.nombre || "Personaje de València";
     const imgUrl = params.get("img") || preset?.img || "";
+    const imgAltUrl = params.get("imgAlt") || preset?.imgAlt || "";
     const siteUrl = params.get("site") || preset?.site || "";
 
     document.getElementById("titulo").textContent = nombre;
@@ -100,11 +102,32 @@
     const fbImg = document.getElementById("fbImg");
     const fbMsg = document.getElementById("fbMsg");
     const statusEl = document.getElementById("status");
+    const markerEl = document.getElementById("marcadorByLinedu");
 
-    function activarFallback(mensaje) {
+    let activeImgUrl = "";
+    let markerFound = false;
+
+    function setPreviewImage(url) {
+      if (url && url.startsWith("https://")) {
+        fbImg.src = url;
+        fbImg.style.display = "block";
+      } else {
+        fbImg.removeAttribute("src");
+        fbImg.style.display = "none";
+      }
+    }
+
+    function activarFallback(mensaje, urlToShow = "") {
       fb.style.display = "block";
       fbMsg.textContent = mensaje;
-      if (imgUrl) fbImg.src = imgUrl;
+      setPreviewImage(urlToShow || activeImgUrl || imgAltUrl || imgUrl);
+    }
+
+    function aplicarImagenValida(urlValidada, notaEstado) {
+      activeImgUrl = urlValidada;
+      lamina.setAttribute("src", urlValidada);
+      setPreviewImage(urlValidada);
+      statusEl.textContent = notaEstado;
     }
 
     if (!imgUrl || !imgUrl.startsWith("https://")) {
@@ -113,22 +136,69 @@
     } else {
       const tester = new Image();
       tester.crossOrigin = "anonymous";
+      let triedAltWithCors = false;
+
       tester.onload = () => {
-        lamina.setAttribute("src", imgUrl);
-        fbImg.src = imgUrl;
-        statusEl.textContent = "Listo: enfoca el marcador de ByLinedu.";
+        aplicarImagenValida(tester.src, "Listo: enfoca el marcador de ByLinedu.");
       };
+
       tester.onerror = () => {
-        statusEl.innerHTML = '<span class="warn">Aviso CORS:</span> el servidor de la imagen bloquea 3D.';
-        activarFallback("La imagen no permite cargarse en Realidad Aumentada (CORS o enlace privado de Drive).");
+        // 1) Segundo intento con CORS usando imgAlt (p. ej., lh3.googleusercontent.com)
+        if (imgAltUrl && imgAltUrl.startsWith("https://") && !triedAltWithCors) {
+          triedAltWithCors = true;
+          tester.src = imgAltUrl;
+          return;
+        }
+
+        // 2) Reintento sin CORS para vista previa/fallback (no rompe el flujo de Drive)
+        const fallbackSrc = (imgAltUrl && imgAltUrl.startsWith("https://")) ? imgAltUrl : imgUrl;
+        activeImgUrl = fallbackSrc;
+
+        const simpleTester = new Image();
+        simpleTester.onload = () => {
+          lamina.setAttribute("src", fallbackSrc);
+          setPreviewImage(fallbackSrc);
+          statusEl.innerHTML = '<span class="warn">Drive sin CORS:</span> vista previa lista; si no se ve en 3D, usa «Ver sin cámara».';
+        };
+        simpleTester.onerror = () => {
+          statusEl.innerHTML = '<span class="warn">Aviso CORS:</span> el servidor de la imagen bloquea 3D.';
+          activarFallback(
+            "La imagen no permite cargarse en Realidad Aumentada (CORS o enlace privado de Drive).",
+            fallbackSrc
+          );
+        };
+        simpleTester.src = fallbackSrc;
       };
+
       tester.src = imgUrl;
+    }
+
+    if (markerEl) {
+      markerEl.addEventListener("markerFound", () => {
+        markerFound = true;
+        if (activeImgUrl) {
+          statusEl.textContent = `Marcador detectado: ${nombre}.`;
+        }
+      });
+      markerEl.addEventListener("markerLost", () => {
+        markerFound = false;
+        if (activeImgUrl) {
+          statusEl.textContent = "Listo: enfoca el marcador de ByLinedu.";
+        }
+      });
     }
 
     document.getElementById("btnFallback").addEventListener("click", () => {
       const visible = fb.style.display === "block";
       fb.style.display = visible ? "none" : "block";
-      if (!visible && imgUrl) fbImg.src = imgUrl;
+      if (!visible) {
+        if (!fbMsg.textContent) {
+          fbMsg.textContent = markerFound
+            ? "Marcador detectado; vista previa de la ilustración."
+            : "Vista previa sin cámara.";
+        }
+        setPreviewImage(activeImgUrl || imgAltUrl || imgUrl);
+      }
     });
   </script>
 </body>
