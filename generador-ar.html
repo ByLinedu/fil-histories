@@ -37,7 +37,7 @@
   <div class="wrap">
     <h1>Generador de enlace WebAR</h1>
     <p class="hint">
-      Modo autónomo <strong>València, Fil d’Històries</strong> (ByLinedu). El audio DUA va en tu Google Sites; aquí solo preparamos el enlace para ver tu ilustración sobre el marcador de ByLinedu.
+      Modo autónomo <strong>València, Fil d’Històries</strong> (ByLinedu). El audio DUA va en tu Google Sites; aquí preparamos el enlace para tu ilustración sobre el marcador de ByLinedu.
     </p>
 
     <div class="card">
@@ -45,9 +45,11 @@
         <label for="nombre">1. Nombre del personaje</label>
         <input id="nombre" type="text" required placeholder="Ej. Vicente Blasco Ibáñez" />
 
-        <label for="img">2. Enlace HTTPS de tu ilustración (sin texto, con CORS abierto)</label>
-        <input id="img" type="url" required placeholder="https://..." />
-        <div class="hint">Evita enlaces de vista de Google Drive; usa un alojamiento público con CORS abierto.</div>
+        <label for="img">2. Enlace HTTPS de tu ilustración (Google Drive público o enlace directo)</label>
+        <input id="img" type="url" required placeholder="https://drive.google.com/file/d/.../view" />
+        <div class="hint">
+          En Google Drive, configura el archivo en <strong>Cualquier persona con el enlace</strong>. Si pegas el enlace de vista, lo convertimos automáticamente.
+        </div>
 
         <label for="site">3. Enlace de tu Google Sites (opcional)</label>
         <input id="site" type="url" placeholder="https://sites.google.com/..." />
@@ -73,7 +75,7 @@
       </div>
 
       <div id="previewBox">
-        <p class="hint">Vista previa de la imagen detectada:</p>
+        <p class="hint">Vista previa de la imagen:</p>
         <img id="previewImg" alt="Vista previa de la ilustración" />
       </div>
     </div>
@@ -100,79 +102,25 @@
       }
     }
 
-    function construirEnlace(nombre, img, site) {
+    function extraerIdDrive(rawUrl) {
+      const mFile = rawUrl.match(/drive\.google\.com\/file\/d\/([a-zA-Z0-9_-]+)/);
+      const mOpen = rawUrl.match(/[?&]id=([a-zA-Z0-9_-]+)/);
+      return (mFile && mFile[1]) || (mOpen && mOpen[1]) || null;
+    }
+
+    function normalizarImagen(rawUrl) {
+      const trimmed = rawUrl.trim();
+      const driveId = extraerIdDrive(trimmed);
+      if (!driveId) {
+        return { img: trimmed, imgAlt: "", isDrive: false };
+      }
+      return {
+        img: `https://drive.google.com/uc?export=view&id=${driveId}`,
+        imgAlt: `https://lh3.googleusercontent.com/d/${driveId}`,
+        isDrive: true
+      };
+    }
+
+    function construirEnlace(nombre, norm, site) {
       const url = new URL(VISOR_BASE);
-      url.searchParams.set("nombre", nombre.trim());
-      url.searchParams.set("img", img.trim());
-      if (site && esHttps(site.trim())) {
-        url.searchParams.set("site", site.trim());
-      }
-      return url.toString();
-    }
-
-    function comprobarCors(imgUrl) {
-      corsCheck.className = "hint";
-      previewBox.style.display = "none";
-
-      if (imgUrl.includes("drive.google.com")) {
-        corsCheck.className = "warn";
-        corsCheck.textContent = "⚠ Google Drive suele bloquear el 3D (CORS). Usa un alojamiento público directo.";
-        return;
-      }
-
-      corsCheck.textContent = "Comprobando si la imagen se puede cargar en 3D...";
-      const tester = new Image();
-      tester.crossOrigin = "anonymous";
-      tester.onload = () => {
-        corsCheck.className = "ok";
-        corsCheck.textContent = "✓ Imagen válida para WebAR (CORS abierto).";
-        previewImg.src = imgUrl;
-        previewBox.style.display = "block";
-      };
-      tester.onerror = () => {
-        corsCheck.className = "warn";
-        corsCheck.textContent = "⚠ Aviso: este enlace puede fallar en el visor 3D (CORS o permiso privado).";
-      };
-      tester.src = imgUrl;
-    }
-
-    form.addEventListener("submit", (e) => {
-      e.preventDefault();
-      const nombre = document.getElementById("nombre").value;
-      const img = document.getElementById("img").value;
-      const site = document.getElementById("site").value;
-
-      if (!esHttps(img)) {
-        resultCard.style.display = "block";
-        corsCheck.className = "warn";
-        corsCheck.textContent = "⚠ El enlace de la imagen debe empezar por https://";
-        return;
-      }
-
-      const finalUrl = construirEnlace(nombre, img, site);
-      outUrl.value = finalUrl;
-      btnOpen.href = finalUrl;
-      resultCard.style.display = "block";
-      comprobarCors(img.trim());
-    });
-
-    btnCopy.addEventListener("click", async () => {
-      try {
-        await navigator.clipboard.writeText(outUrl.value);
-        btnCopy.textContent = "¡Copiado!";
-        setTimeout(() => (btnCopy.textContent = "Copiar enlace"), 1500);
-      } catch {
-        outUrl.select();
-      }
-    });
-
-    document.getElementById("btnPreset").addEventListener("click", () => {
-      document.getElementById("nombre").value = "Vicente Blasco Ibáñez";
-      document.getElementById("img").value =
-        "https://bylinedu.github.io/fil-histories/pattern-bylinedu.png";
-      document.getElementById("site").value = "";
-      form.requestSubmit();
-    });
-  </script>
-</body>
-</html>
+      url.searchParams.set
