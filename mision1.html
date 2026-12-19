@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Misión 1 · Ficha A y Isotipo Háptico DUA</title>
+  <style>
+    :root {
+      --bg: #f6f7f9;
+      --card: #ffffff;
+      --ink: #18202c;
+      --muted: #5a6577;
+      --accent: #0f5c6e;
+      --ok: #1b7a43;
+      --warn: #b45309;
+      --err: #b91c1c;
+      --border: #d8dee6;
+    }
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body { margin: 0; padding: 20px; background: var(--bg); color: var(--ink); }
+    .wrap { max-width: 780px; margin: 0 auto; display: grid; gap: 18px; }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 20px; }
+    h1, h2 { margin: 0 0 10px; }
+    h2 { font-size: 1.1rem; display: flex; align-items: center; gap: 8px; }
+    .badge { font-size: .78rem; padding: 2px 8px; border-radius: 999px; background: #e6f0f3; color: var(--accent); }
+    .grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
+    label { display: block; font-size: .9rem; font-weight: 600; margin: 10px 0 4px; }
+    input, textarea, select {
+      width: 100%; padding: 10px; border: 1px solid var(--border); border-radius: 8px; font-size: .95rem;
+    }
+    textarea { min-height: 84px; resize: vertical; }
+    .locked { opacity: .55; pointer-events: none; }
+    .alert { padding: 10px 12px; border-radius: 8px; margin-top: 10px; font-size: .9rem; display: none; }
+    .alert.err { display: block; background: #fef2f2; color: var(--err); border: 1px solid #fecaca; }
+    .alert.warn { display: block; background: #fffbeb; color: var(--warn); border: 1px solid #fde68a; }
+    .alert.ok { display: block; background: #ecfdf5; color: var(--ok); border: 1px solid #a7f3d0; }
+    .check-row { display: flex; gap: 8px; align-items: flex-start; margin: 8px 0; font-size: .92rem; }
+    .check-row input { width: auto; margin-top: 3px; }
+    .actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
+    button {
+      padding: 11px 16px; border: 0; border-radius: 8px; font-weight: 600; cursor: pointer;
+      background: var(--accent); color: #fff;
+    }
+    button.secondary { background: #e5e7eb; color: var(--ink); }
+    button:disabled { opacity: .5; cursor: not-allowed; }
+    pre {
+      background: #0f172a; color: #e2e8f0; padding: 12px; border-radius: 8px;
+      font-size: .82rem; overflow-x: auto; white-space: pre-wrap;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <form id="misionForm" class="wrap">
+      <!-- Identificación y envío -->
+      <section class="card">
+        <h1>Misión 1 · Investigación DUA e Isotipo Háptico</h1>
+        <p style="color:var(--muted);margin:0 0 12px;">Completa la Puerta A para desbloquear la Puerta B y enviar tu propuesta al buzón.</p>
+        <div class="grid2">
+          <div>
+            <label for="tipo_envio">Tipo de envío</label>
+            <select id="tipo_envio" name="tipo_envio">
+              <option value="personaje_nuevo">personaje_nuevo</option>
+              <option value="variante_existente">variante_existente</option>
+              <option value="solo_ficha_personal">solo_ficha_personal</option>
+            </select>
+          </div>
+          <div>
+            <label for="idioma_ficha">Idioma de la ficha</label>
+            <select id="idioma_ficha" name="idioma_ficha">
+              <option value="es">es</option>
+              <option value="vl">vl</option>
+              <option value="bilingue">bilingue</option>
+            </select>
+          </div>
+        </div>
+        <div class="grid2">
+          <div>
+            <label for="nombre_ninja">Nombre del Ninja / equipo *</label>
+            <input id="nombre_ninja" name="nombre_ninja" required />
+          </div>
+          <div>
+            <label for="centro_contexto">Centro o contexto</label>
+            <input id="centro_contexto" name="centro_contexto" value="CoderDojo / València" />
+          </div>
+        </div>
+        <label for="url_copia_site">URL de tu copia del Google Sites (opcional)</label>
+        <input id="url_copia_site" name="url_copia_site" type="url" placeholder="https://sites.google.com/..." />
+      </section>
+
+      <!-- Puerta A -->
+      <section class="card" id="puertaA">
+        <h2>Puerta A · Investigación DUA <span class="badge" id="estadoA">Pendiente</span></h2>
+        <div class="grid2">
+          <div>
+            <label for="nombre_personaje">Nombre del personaje *</label>
+            <input id="nombre_personaje" name="nombre_personaje" required />
+          </div>
+          <div>
+            <label for="nacimiento_vinculacion">Nacimiento y vinculación (breve) *</label>
+            <input id="nacimiento_vinculacion" name="nacimiento_vinculacion" required />
+          </div>
+        </div>
+        <label for="quien_fue">1. ¿Quién fue? *</label>
+        <textarea id="quien_fue" name="quien_fue" required></textarea>
+
+        <label for="huella_valencia">2. Su huella en València *</label>
+        <textarea id="huella_valencia" name="huella_valencia" required></textarea>
+
+        <label for="sabias_que">3. ¿Sabías que...? *</label>
+        <textarea id="sabias_que" name="sabias_que" required></textarea>
+
+        <label for="fuentes_gemini">Fuentes / referencias revisadas</label>
+        <input id="fuentes_gemini" name="fuentes_gemini" placeholder="Archivo, web institucional, etc." />
+
+        <label class="check-row">
+          <input type="checkbox" id="check_revision_ia" />
+          <span>He revisado críticamente la información generada por IA para evitar errores o alucinaciones.</span>
+        </label>
+        <div id="msgA" class="alert"></div>
+      </section>
+
+      <!-- Puerta B -->
+      <section class="card locked" id="puertaB">
+        <h2>Puerta B · Isotipo Háptico 3D <span class="badge" id="estadoB">Bloqueada</span></h2>
+        <label for="isotipo_objeto">Objeto o símbolo geométrico (sin rostros ni anatomía) *</label>
+        <input id="isotipo_objeto" name="isotipo_objeto" placeholder="Ej. Birrete estilizado sobre libro cerrado" />
+
+        <label for="isotipo_justificacion_dua">Justificación táctil DUA *</label>
+        <textarea id="isotipo_justificacion_dua" name="isotipo_justificacion_dua" placeholder="Explica qué volúmenes se reconocen al tacto..."></textarea>
+
+        <div id="guardrailAlert" class="alert err">
+          Se han detectado términos asociados a rostros o anatomía (p. ej. <em>rostro, cara, retrato, anatomía</em>). Revisa la regla DUA o marca la excepción justificada si cuenta con validación de mentoría.
+        </div>
+
+        <label class="check-row" id="excepcionWrap" style="display:none;">
+          <input type="checkbox" id="excepcion_mentoria" />
+          <span>Excepción revisada con mentoría (mantener bajo supervisión).</span>
+        </label>
+
+        <label class="check-row">
+          <input type="checkbox" id="check_anti_rostros" />
+          <span>Confirmo que el isotipo respeta la regla anti-rostros (o tiene excepción validada).</span>
+        </label>
+      </section>
+
+      <!-- Cierre -->
+      <section class="card">
+        <h2>Cierre y envío</h2>
+        <label class="check-row"><input type="checkbox" class="chk5" /><span>Personaje vinculado a València.</span></label>
+        <label class="check-row"><input type="checkbox" class="chk5" /><span>3 bloques DUA redactados con claridad.</span></label>
+        <label class="check-row"><input type="checkbox" class="chk5" /><span>Geometría háptica sin rostros (o excepción aprobada).</span></label>
+        <label class="check-row"><input type="checkbox" class="chk5" /><span>Supervisión ética de IA realizada.</span></label>
+        <label class="check-row"><input type="checkbox" class="chk5" /><span>Copia de seguridad guardada antes de enviar.</span></label>
+
+        <div class="actions">
+          <button type="button" class="secondary" id="btnPreview">Previsualizar JSON</button>
+          <button type="submit" id="btnEnviar" disabled>Enviar al buzón</button>
+        </div>
+        <div id="msgEnvio" class="alert"></div>
+        <pre id="previewBox" hidden></pre>
+      </section>
+    </form>
+  </div>
+
+  <script>
+    const ENDPOINT_URL = "https://script.google.com/macros/s/AKfycby49yVRZ-mZDHXkjllwnmAFNQVISkM6TWRh_jfG4yoKOa9aczD5-w-jVHg-SQ9LtXP5qA/exec";
+    const BANNED_WORDS = /\b(rostro|rostros|cara|caras|retrato|retratos|anatom[ií]a|busto|silueta\s+humana)\b/i;
+
+    const form = document.getElementById("misionForm");
+    const puertaB = document.getElementById("puertaB");
+    const estadoA = document.getElementById("estadoA");
+    const estadoB = document.getElementById("estadoB");
+    const msgA = document.getElementById("msgA");
+    const guardrailAlert = document.getElementById("guardrailAlert");
+    const excepcionWrap = document.getElementById("excepcionWrap");
+    const btnEnviar = document.getElementById("btnEnviar");
+    const btnPreview = document.getElementById("btnPreview");
+    const previewBox = document.getElementById("previewBox");
+    const msgEnvio = document.getElementById("msgEnvio");
+
+    function val(id) { return document.getElementById(id).value.trim(); }
+
+    function validarPuertas() {
+      const okA =
+        val("nombre_ninja").length >= 2 &&
+        val("nombre_personaje").length >= 2 &&
+        val("nacimiento_vinculacion").length >= 4 &&
+        val("quien_fue").length >= 20 &&
+        val("huella_valencia").length >= 15 &&
+        val("sabias_que").length >= 10 &&
+        document.getElementById("check_revision_ia").checked;
+
+      estadoA.textContent = okA ? "Validada" : "Pendiente";
+      msgA.className = okA ? "alert ok" : "alert";
+      msgA.textContent = okA ? "Puerta A lista. Puerta B desbloqueada." : "";
+
+      puertaB.classList.toggle("locked", !okA);
+      estadoB.textContent = okA ? "Activa" : "Bloqueada";
+
+      const textoIsotipo = `${val("isotipo_objeto")} ${val("isotipo_justificacion_dua")}`;
+      const tieneProhibido = BANNED_WORDS.test(textoIsotipo);
+      guardrailAlert.style.display = tieneProhibido ? "block" : "none";
+      excepcionWrap.style.display = tieneProhibido ? "flex" : "none";
+
+      const excepcionOk = !tieneProhibido || document.getElementById("excepcion_mentoria").checked;
+      const okB =
+        okA &&
+        val("isotipo_objeto").length >= 4 &&
+        val("isotipo_justificacion_dua").length >= 12 &&
+        excepcionOk &&
+        document.getElementById("check_anti_rostros").checked;
+
+      const checks5 = [...document.querySelectorAll(".chk5")].every(c => c.checked);
+      btnEnviar.disabled = !(okA && okB && checks5);
+
+      return { okA, okB, checks5, tieneProhibido };
+    }
+
+    function construirPayload() {
+      const { checks5 } = validarPuertas();
+      const nombre = val("nombre_personaje");
+      const slug = nombre
+        .toLowerCase()
+        .normalize("NFD").replace(/[\u0300-\u036f]/g, "")
+        .replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+      const fecha = new Date().toISOString().slice(0, 10);
+
+      return {
+        id_propuesta: `${fecha}-${slug || "propuesta"}`,
+        tipo_envio: val("tipo_envio"),
+        estado_validacion: "listo_para_revision",
+        idioma_ficha: val("idioma_ficha"),
+        nombre_ninja: val("nombre_ninja"),
+        centro_contexto: val("centro_contexto"),
+        url_copia_site: val("url_copia_site"),
+        nombre_personaje: nombre,
+        nacimiento_vinculacion: val("nacimiento_vinculacion"),
+        quien_fue: val("quien_fue"),
+        huella_valencia: val("huella_valencia"),
+        sabias_que: val("sabias_que"),
+        fuentes_gemini: val("fuentes_gemini"),
+        check_revision_ia: document.getElementById("check_revision_ia").checked,
+        isotipo_objeto: val("isotipo_objeto"),
+        isotipo_justificacion_dua: val("isotipo_justificacion_dua"),
+        check_anti_rostros: document.getElementById("check_anti_rostros").checked,
+        checklist_m1_ok: checks5
+      };
+    }
+
+    form.addEventListener("input", validarPuertas);
+    form.addEventListener("change", validarPuertas);
+
+    btnPreview.addEventListener("click", () => {
+      previewBox.hidden = false;
+      previewBox.textContent = JSON.stringify(construirPayload(), null, 2);
+    });
+
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const estado = validarPuertas();
+      if (!estado.okA || !estado.okB || !estado.checks5) return;
+
+      btnEnviar.disabled = true;
+      msgEnvio.className = "alert warn";
+      msgEnvio.textContent = "Enviando propuesta a Buzon_Catalogo...";
+
+      try {
+        await fetch(ENDPOINT_URL, {
+          method: "POST",
+          mode: "no-cors",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify(construirPayload())
+        });
+        msgEnvio.className = "alert ok";
+        msgEnvio.textContent = "Enviado. Revisa la pestaña Entradas en Buzon_Catalogo para confirmar la fila.";
+      } catch (err) {
+        msgEnvio.className = "alert err";
+        msgEnvio.textContent = "Error al enviar: " + err.message;
+        btnEnviar.disabled = false;
+      }
+    });
+
+    validarPuertas();
+  </script>
+</body>
+</html>
