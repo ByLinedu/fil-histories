@@ -70,6 +70,7 @@
     .panel-title { font-family: 'Orbitron', sans-serif; font-size: 15px; color: var(--brand-blue); margin: 0 0 10px; display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
     .badge { font-family: 'Roboto', sans-serif; font-size: 12px; padding: 3px 9px; border-radius: 999px; background: var(--bg-soft); color: var(--brand-blue); border: 1px solid var(--brand-blue-soft); white-space: nowrap; font-weight: 700; }
     .badge.ok { background: rgba(46, 125, 91, 0.14); color: var(--ok); border-color: rgba(46, 125, 91, 0.45); }
+    .badge.warn { background: var(--warn-bg); color: var(--warn-text); border-color: var(--warn-border); }
     .muted { color: var(--text-muted); font-size: 14px; margin: 0 0 12px; }
     .map-box { border: 1px solid var(--border-soft); background: var(--bg-card); border-radius: 12px; padding: 12px; margin: 12px 0; }
     .map-header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px; }
@@ -121,14 +122,18 @@
     .mission-close-bar { margin-top: 16px; padding: 14px; border-radius: 12px; background: var(--bg-soft); border: 1px solid var(--brand-blue-soft); display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
     .status-msg { margin-top: 10px; padding: 10px 12px; border-radius: 10px; font-size: 13px; background: rgba(46, 125, 91, 0.12); border: 1px solid rgba(46, 125, 91, 0.45); color: var(--ok); font-weight: 500; }
     .status-msg.warn { background: var(--warn-bg); border-color: var(--warn-border); color: var(--warn-text); }
+    .conflict-box { margin-top: 10px; padding: 12px 14px; border-radius: 12px; background: var(--warn-bg); border: 1px solid var(--warn-border); color: var(--warn-text); display: none; gap: 10px; }
+    .conflict-box.open { display: grid; }
     .prompt-box { background: var(--bg-panel); border: 1px solid var(--border-soft); border-left: 3px solid var(--brand-blue-soft); border-radius: 10px; padding: 10px 12px; display: grid; gap: 6px; }
     .prompt-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; font-size: 12px; font-weight: 700; color: var(--brand-blue); }
     .prompt-pre { margin: 0; white-space: pre-wrap; font-family: 'Roboto', sans-serif; font-size: 12.5px; background: var(--bg-card); padding: 8px 10px; border-radius: 8px; border: 1px solid var(--border-soft); }
     .checklist-mini { margin: 0; padding-left: 18px; font-size: 13px; }
     .footer { background: var(--bg-panel); border: 1px solid var(--border-soft); border-top: 3px solid var(--brand-blue); border-radius: var(--radius); padding: 16px 20px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; font-size: 13px; color: var(--text-muted); }
+    .ai-details summary { cursor: pointer; font-weight: 700; color: var(--brand-blue); }
+    .ai-details p { margin: 6px 0 0; font-size: 12.5px; color: var(--text-muted); max-width: 460px; }
     @media print {
       body { background: #ffffff; padding: 0; }
-      .header-controls, .tabs, .controls-row, .chip-list, .video-card, .btn, #missionsPanel .task-body { display: none !important; }
+      .header-controls, .tabs, .controls-row, .chip-list, .video-card, .btn, #missionsPanel .task-body, .conflict-box { display: none !important; }
       .panel, .header, .footer { box-shadow: none; border-color: #cbd5e1; }
     }
   </style>
@@ -294,22 +299,32 @@
           <span class="badge ok" id="activeAliasBadge" style="margin-left:8px;"></span>
         </div>
         <div class="expediente-meta" id="magicLinkPreview" style="word-break:break-all; margin-top:6px;"></div>
+        <div class="expediente-meta" id="privacyNote" style="margin-top:4px; font-size:12px;"></div>
         <div class="btn-group">
           <button class="btn btn-primary" id="btnCopyMagicLink" type="button"></button>
           <button class="btn" id="btnSaveNowCloud" type="button"></button>
-          <button class="btn btn-subtle" id="btnExportJson" type="button"></button>
-          <button class="btn btn-subtle" id="btnImportJson" type="button"></button>
-          <input type="file" id="fileInput" accept=".json,application/json" style="display:none;" />
           <button class="btn btn-subtle" id="btnClearPc" type="button"></button>
         </div>
       </div>
+
+      <div class="conflict-box" id="conflictBox">
+        <div id="conflictText"></div>
+        <div class="btn-group" style="margin-top:0;">
+          <button class="btn btn-primary" id="btnUseCloudState" type="button"></button>
+          <button class="btn btn-subtle" id="btnKeepLocalState" type="button"></button>
+        </div>
+      </div>
+
       <div class="status-msg" id="saveMsg" style="display:none;"></div>
     </section>
 
     <footer class="footer">
       <div><strong>València, Fil d'Històries · REA DUA</strong></div>
       <div>filhistories.bylinedu.org · info@bylinedu.es</div>
-      <div><strong>AI Act (UE) 2024/1689</strong></div>
+      <details class="ai-details">
+        <summary id="aiSummary">AI Act (UE) 2024/1689</summary>
+        <p id="aiDisclosureText"></p>
+      </details>
     </footer>
   </main>
 
@@ -317,7 +332,7 @@
     const PLAYLIST_ID = "PLL5hC14QatZg";
     const API_URL = "https://script.google.com/macros/s/AKfycby49yVRZ-mZDHXkjllwnmAFNQVISkM6TWRh_jfG4yoKOa9aczD5-w-jVHg-SQ9LtXP5qA/exec";
     const FIGURES_JSON_URL = "https://bylinedu.github.io/fil-histories/figures.json";
-   const STORAGE_KEY = "filh_v10";
+    const STORAGE_KEY = "filh_v10";
     const SUGGESTED_BATCH_SIZE = 8;
 
     const PLAYLIST_VIDEOS = {
@@ -388,7 +403,7 @@
           { code: "3.3", title: "3.3 Google Sites", evidenceType: "link", evidenceLabel: "URL pública del Google Site", evidencePlaceholder: "https://sites.google.com/...", toolUrl: "https://sites.google.com/bylinedu.es/valenciafilhistories/plantilla", toolLabel: "Plantilla Sites", videoUrl: PLAYLIST_VIDEOS["3.3: Maquetación y Publicación web"], transition: "Publica tu ficha." },
           { code: "3.4", title: "3.4 Código QR", evidenceType: "link", evidenceLabel: "Enlace público del QR", evidencePlaceholder: "https://drive.google.com/...", toolUrl: "https://www.qrcode-monkey.com/es/", toolLabel: "Abrir QRCode Monkey", videoUrl: PLAYLIST_VIDEOS["3.4: Código QR"], transition: "Descarga sin compresión." }
         ] },
-      { id: "m4", tab: "Misión 4", name: "Misión 4 · Web AR, Hito y Bitácora", narrative: "Ilustración, marcador Web AR, enlace de ubicación y cuaderno en NotebookLM.", nextBridge: "Listo para enviar y descargar tu certificado.", introVideos: [{ label: "Misión 4.1", url: PLAYLIST_VIDEOS["Misión 4.1"] }, { label: "Misión 4.2", url: PLAYLIST_VIDEOS["Misión 4.2"] }, { label: "Misión 4.3", url: PLAYLIST_VIDEOS["Misión 4.3"] }, { label: "Misión 4.4", url: PLAYLIST_VIDEOS["Misión 4.4"] }],
+      { id: "m4", tab: "Misión 4", name: "Misión 4 · Web AR, Hito y Bitácora", narrative: "Ilustración, marcador Web AR, enlace de ubicación y cuaderno en NotebookLM. Alternativa sin AR: si no hay cámara, luz suficiente o cobertura, la ficha se explora igual con el enlace del Google Site, la locución MP3 y la pieza táctil.", nextBridge: "Listo para enviar y descargar tu certificado.", introVideos: [{ label: "Misión 4.1", url: PLAYLIST_VIDEOS["Misión 4.1"] }, { label: "Misión 4.2", url: PLAYLIST_VIDEOS["Misión 4.2"] }, { label: "Misión 4.3", url: PLAYLIST_VIDEOS["Misión 4.3"] }, { label: "Misión 4.4", url: PLAYLIST_VIDEOS["Misión 4.4"] }],
         tasks: [
           { code: "4.1", title: "4.1 Ilustración Web AR", evidenceType: "link", evidenceLabel: "Enlace público de la ilustración", evidencePlaceholder: "https://drive.google.com/...", toolUrl: "https://gemini.google.com/", toolLabel: "Abrir Gemini", videoUrl: PLAYLIST_VIDEOS["4.1: Ilustración Novelada para Web AR"], transition: "Vertical 9:16 o 3:4 sin textos." },
           { code: "4.2", title: "4.2 Botón Web AR", evidenceType: "link", evidenceLabel: "Enlace del visor / Site actualizado", evidencePlaceholder: "https://...", toolUrl: "https://bylinedu.github.io/fil-histories/generador-ar.html", toolLabel: "Generador Web AR", extraLinks: [{ label: "Marcador PNG", url: "https://bylinedu.github.io/fil-histories/pattern-bylinedu.png" }], videoUrl: PLAYLIST_VIDEOS["4.2 Botón Web AR e Integración en la web"], transition: "Integra y prueba con el marcador." },
@@ -446,14 +461,18 @@
         submitDesc: "Envía el enlace de ubicación al buzón y descarga tu certificado/resumen local.",
         btnSubmitBuzon: "Enviar al buzón", btnSubmitDone: "Enviado al buzón ✓",
         btnDownloadCertTxt: "Descargar resumen (.txt)", btnPrintCert: "Guardar certificado (PDF)",
-        saveTitle: "3. Tu partida", saveDesc: "Se guarda en este navegador y se envía un respaldo a Apps Script si tienes código FIL-XXXX.",
-        badgeReady: "Autoguardado listo", badgeSaved: "Respaldo enviado", badgeLocal: "Solo local",
+        saveTitle: "3. Tu partida", saveDesc: "Se guarda en este navegador y se respalda con tu código FIL-XXXX o enlace mágico en cualquier equipo.",
+        badgeReady: "Autoguardado listo", badgeSaved: "Respaldo enviado", badgeLocal: "Solo local", badgePending: "Pendiente de red",
+        privacyNote: "Evita publicar este enlace mágico en abierto si incluye alias o centro educativo.",
         aliasPlaceholder: "Tu alias o nombre (sin apellidos)", centerPlaceholder: "Centro o aula (opcional)",
         btnCreateSession: "Crear partida", joinCodePlaceholder: "Código FIL-XXXX", btnJoinCode: "Continuar con código",
-        btnCopyMagicLink: "Copiar enlace mágico", btnSaveNowCloud: "Guardar ahora",
-        btnExportJson: "Descargar JSON", btnImportJson: "Subir JSON", btnClearPc: "Limpiar este ordenador",
+        btnCopyMagicLink: "Copiar enlace mágico", btnSaveNowCloud: "Guardar ahora", btnClearPc: "Limpiar este ordenador",
+        conflictText: "Hay cambios tanto en este equipo como en la nube para esta partida. Elige qué versión conservar:",
+        btnUseCloudState: "Usar nube", btnKeepLocalState: "Conservar este equipo",
+        aiSummary: "AI Act (UE) 2024/1689",
+        aiDisclosureText: "Cocreado con IA por el equipo ByLinedu. Revisa siempre fechas, vínculos y autoría antes de publicar.",
         msgNeed4: "Cierra las 4 Misiones antes de enviar.",
-        msgSent: "Enviado al buzón. Descarga tu certificado local (y guarda el JSON si quieres copia extra).",
+        msgSent: "Enviado al buzón. Descarga tu certificado local y conserva tu código FIL-XXXX o enlace mágico.",
         msgCoordsWarn: "Coordenadas opcionales no válidas (ej. 39.4753, -0.3755); se enviará el enlace de Maps igual.",
         msgCopied: "Copiado al portapapeles.", msgCopyFail: "No se pudo copiar automáticamente; selecciona el texto del recuadro."
       },
@@ -481,15 +500,18 @@
         submitDesc: "Envia l'enllaç d'ubicació a la bústia i descarrega el teu certificat/resum local.",
         btnSubmitBuzon: "Enviar a la bústia", btnSubmitDone: "Enviat a la bústia ✓",
         btnDownloadCertTxt: "Descarregar resum (.txt)", btnPrintCert: "Guardar certificat (PDF)",
-        saveTitle: "3. La teua partida", saveDesc: "Es guarda en aquest navegador i s'envia un respatller a Apps Script si tens codi FIL-XXXX.",
-        badgeReady: "Autoguardat llest", badgeSaved: "Respatller enviat", badgeLocal: "Només local",
+        saveTitle: "3. La teua partida", saveDesc: "Es guarda en aquest navegador i es recolza amb el teu codi FIL-XXXX o enllaç màgic a qualsevol equip.",
+        badgeReady: "Autoguardat llest", badgeSaved: "Respatller enviat", badgeLocal: "Només local", badgePending: "Pendent de xarxa",
+        privacyNote: "Evita publicar aquest enllaç màgic en obert si inclou àlies o centre educatiu.",
         aliasPlaceholder: "El teu àlies o nom (sense cognoms)", centerPlaceholder: "Centre o aula (opcional)",
         btnCreateSession: "Crear partida", joinCodePlaceholder: "Codi FIL-XXXX", btnJoinCode: "Continuar amb codi",
-        btnCopyMagicLink: "Copiar enllaç màgic", btnSaveNowCloud: "Guardar ara",
-        btnExportJson: "Descarregar JSON", btnImportJson: "Pujar JSON",
-        btnClearPc: "Netejar aquest ordinador",
+        btnCopyMagicLink: "Copiar enllaç màgic", btnSaveNowCloud: "Guardar ara", btnClearPc: "Netejar aquest ordinador",
+        conflictText: "Hi ha canvis tant en aquest equip com en el núvol per a aquesta partida. Tria quina versió conservar:",
+        btnUseCloudState: "Usar núvol", btnKeepLocalState: "Conservar aquest equip",
+        aiSummary: "AI Act (UE) 2024/1689",
+        aiDisclosureText: "Cocreat amb IA per l'equip ByLinedu. Revisa sempre dates, vincles i autoria abans de publicar.",
         msgNeed4: "Tanca les 4 Missions abans d'enviar.",
-        msgSent: "Enviat a la bústia. Descarrega el teu certificat local (i guarda el JSON si vols còpia extra).",
+        msgSent: "Enviat a la bústia. Descarrega el teu certificat local i conserva el teu codi FIL-XXXX o enllaç màgic.",
         msgCoordsWarn: "Coordenades opcionals no vàlides (ex. 39.4753, -0.3755); s'enviarà l'enllaç de Maps igualment.",
         msgCopied: "Copiat al porta-retalls.", msgCopyFail: "No s'ha pogut copiar automàticament; selecciona el text."
       }
@@ -498,7 +520,8 @@
     const defaultState = () => ({
       lang: "es", person: null, activeMissionId: "m1", openTasks: {}, helpOpened: {},
       evidence: {}, checkedTasks: {}, closedMissions: {}, xp: 0, badges: [],
-      codigo_partida: "", alias_jugador: "", centro_contexto: "", id_propuesta: "", enviado: false
+      codigo_partida: "", alias_jugador: "", centro_contexto: "", id_propuesta: "", enviado: false,
+      updatedAt: 0, rev: 0, pendingSync: false, cloudSynced: false
     });
 
     let state = loadState();
@@ -506,6 +529,7 @@
     let catalogSuggested = [...SUGGESTED_FIGURES];
     let sessionSuggestedOrder = [];
     let autosaveTimer = null;
+    let pendingConflict = null;
 
     function loadState() {
       try {
@@ -514,6 +538,11 @@
       } catch { return defaultState(); }
     }
     function saveState() { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch {} }
+    function touchRevision(markPending = true) {
+      state.rev = (Number(state.rev) || 0) + 1;
+      state.updatedAt = Date.now();
+      if (markPending && state.codigo_partida) state.pendingSync = true;
+    }
     function norm(s) { return (s || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9\s]/g, " ").trim(); }
     function isExcluded(name) { return catalogExcluded.some(x => norm(x) === norm(name)); }
     function extractYouTubeId(url) { const m = (url || "").match(/(?:youtu\.be\/|v=|\/embed\/)([A-Za-z0-9_-]{11})/); return m ? m[1] : ""; }
@@ -569,7 +598,7 @@
         el.className = "status-msg warn"; el.style.display = "block"; return;
       }
       state.person = { name, clue, source };
-      recalcXpAndBadges(); saveState(); renderAll();
+      recalcXpAndBadges(); touchRevision(true); saveState(); renderAll();
       el.textContent = (state.lang === "va" ? "Expedient obert per a: " : "Expediente abierto para: ") + name;
       el.className = "status-msg"; el.style.display = "block";
     }
@@ -615,6 +644,9 @@
       const ev43 = state.evidence["4.3"] || {};
       const coords = parseCoords(ev43.coords);
       const coordsLine = !coords.empty && coords.valid ? `${coords.lat}, ${coords.lon}` : "Enviado por enlace (Copy Link)";
+      const aiLine = state.lang === "va"
+        ? "Transparència IA: Cocreat amb IA per l'equip ByLinedu · AI Act (UE) 2024/1689"
+        : "Transparencia IA: Cocreado con IA por el equipo ByLinedu · AI Act (UE) 2024/1689";
       return [
         "VALÈNCIA, FIL D'HISTÒRIES — CERTIFICADO / RESUMEN LOCAL (REA DUA)",
         `Fecha: ${new Date().toISOString()}`,
@@ -631,7 +663,8 @@
         `Google Sites: ${ev33.link || "-"}`,
         `Web AR: ${ev42.link || "-"}`,
         `Ubicación Maps (Copy Link): ${ev43.link || "-"}`,
-        `Coordenadas (opcionales): ${coordsLine}`
+        `Coordenadas (opcionales): ${coordsLine}`,
+        aiLine
       ].join("\n");
     }
 
@@ -659,7 +692,10 @@
       const activeIdx = Math.max(0, MISIONES.findIndex(m => m.id === state.activeMissionId));
       const mission = MISIONES[activeIdx];
       state.activeMissionId = mission.id;
-      document.getElementById("missionNarrative").innerHTML = `<strong>${mission.name}.</strong> ${mission.narrative} <em>${mission.nextBridge}</em>`;
+      const narrativeText = (state.lang === "va" && mission.id === "m4")
+        ? "Il·lustració, marcador Web AR, enllaç d'ubicació i quadern a NotebookLM. Alternativa sense AR: si no hi ha càmera, prou llum o cobertura, la fitxa s'explora igual amb l'enllaç del Google Site, la locució MP3 i la peça tàctil."
+        : mission.narrative;
+      document.getElementById("missionNarrative").innerHTML = `<strong>${mission.name}.</strong> ${narrativeText} <em>${mission.nextBridge}</em>`;
 
       const select = document.getElementById("missionIntroSelect"); select.innerHTML = "";
       mission.introVideos.forEach(v => { const o = document.createElement("option"); o.value = v.url; o.textContent = v.label; select.appendChild(o); });
@@ -753,13 +789,13 @@
           }
         });
         card.querySelector("[data-help]")?.addEventListener("click", () => { state.helpOpened[task.code] = true; saveState(); renderMissions(); });
-        card.querySelector("[data-save-ev]")?.addEventListener("click", () => { state.evidence[task.code] = collect(); saveState(); scheduleAutosave("guardar_evidencia", "tarea"); renderMissions(); });
+        card.querySelector("[data-save-ev]")?.addEventListener("click", () => { state.evidence[task.code] = collect(); touchRevision(true); saveState(); scheduleAutosave("guardar_evidencia", "tarea"); renderMissions(); });
         card.querySelector("[data-check]")?.addEventListener("click", () => {
           state.evidence[task.code] = collect();
           if (!hasValidEvidence(task)) return;
           state.checkedTasks[task.code] = true;
           if (mission.tasks[tIdx + 1]) state.openTasks[mission.tasks[tIdx + 1].code] = true;
-          recalcXpAndBadges(); saveState(); scheduleAutosave("validar_tarea", "tarea"); renderAll();
+          recalcXpAndBadges(); touchRevision(true); saveState(); scheduleAutosave("validar_tarea", "tarea"); renderAll();
         });
         taskList.appendChild(card);
       });
@@ -775,9 +811,28 @@
         }
         state.closedMissions[mission.id] = true; recalcXpAndBadges();
         if (MISIONES[activeIdx + 1]) state.activeMissionId = MISIONES[activeIdx + 1].id;
-        saveState(); sendAutosaveNow("cerrar_mision", "mision"); renderAll();
+        touchRevision(true); saveState(); sendAutosaveNow("cerrar_mision", "mision"); renderAll();
         msg.textContent = t.msgMissionClosed; msg.className = "status-msg"; msg.style.display = "block";
       };
+    }
+
+    function syncCloudBadge() {
+      const t = I18N[state.lang] || I18N.es;
+      const badge = document.getElementById("cloudSaveBadge");
+      if (!badge) return;
+      if (!state.codigo_partida) {
+        badge.textContent = t.badgeLocal;
+        badge.className = "badge";
+      } else if (state.pendingSync) {
+        badge.textContent = t.badgePending;
+        badge.className = "badge warn";
+      } else if (state.cloudSynced) {
+        badge.textContent = t.badgeSaved;
+        badge.className = "badge ok";
+      } else {
+        badge.textContent = t.badgeReady;
+        badge.className = "badge";
+      }
     }
 
     function renderSessionBox() {
@@ -795,6 +850,7 @@
       const btnSubmit = document.getElementById("btnSubmitBuzon");
       btnSubmit.disabled = !allClosed || !state.person;
       btnSubmit.textContent = state.enviado ? t.btnSubmitDone : t.btnSubmitBuzon;
+      syncCloudBadge();
     }
 
     function renderAll() {
@@ -805,7 +861,7 @@
       const setText = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
       const setPh = (id, v) => { const el = document.getElementById(id); if (el) el.placeholder = v; };
 
-      ["headerDesc","dossierEyebrow","dossierTitle","dossierText","mapSlotTitle","mapSlotLink","activeTitle","activeStatus","badgesTitle","xpLabel","badgeLabel","selectorTitle","selectorHint","tabSuggested","tabCustom","tabExcluded","btnRandom","btnSaveCustom","excludedNote","missionsTitle","lockedBanner","submitTitle","submitDesc","btnDownloadCertTxt","btnPrintCert","saveTitle","saveDesc","btnCreateSession","btnJoinCode","btnCopyMagicLink","btnSaveNowCloud","btnExportJson","btnImportJson","btnClearPc"]
+      ["headerDesc","dossierEyebrow","dossierTitle","dossierText","mapSlotTitle","mapSlotLink","activeTitle","activeStatus","badgesTitle","xpLabel","badgeLabel","selectorTitle","selectorHint","tabSuggested","tabCustom","tabExcluded","btnRandom","btnSaveCustom","excludedNote","missionsTitle","lockedBanner","submitTitle","submitDesc","btnDownloadCertTxt","btnPrintCert","saveTitle","saveDesc","privacyNote","btnCreateSession","btnJoinCode","btnCopyMagicLink","btnSaveNowCloud","btnClearPc","conflictText","btnUseCloudState","btnKeepLocalState","aiSummary","aiDisclosureText"]
         .forEach(k => setText(k, t[k]));
 
       setPh("searchInput", t.searchPlaceholder); setPh("customName", t.customNamePlaceholder); setPh("customClue", t.customCluePlaceholder);
@@ -820,8 +876,6 @@
       }
       setText("xpValue", `${state.xp} XP`);
       setText("badgeCount", `${state.badges.length} / 3`);
-      const badge = document.getElementById("cloudSaveBadge");
-      if (!badge.textContent) { badge.textContent = state.codigo_partida ? t.badgeReady : t.badgeLocal; }
 
       renderSuggested(); renderExcluded(); renderMissions(); renderSessionBox();
     }
@@ -830,14 +884,102 @@
       await fetch(API_URL, { method: "POST", mode: "no-cors", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(payload) });
     }
 
+    async function fetchRemoteSession(code, timeoutMs = 4500) {
+      const ctrl = new AbortController();
+      const timer = setTimeout(() => ctrl.abort(), timeoutMs);
+      try {
+        const res = await fetch(`${API_URL}?action=session&code=${encodeURIComponent(code)}`, { cache: "no-store", signal: ctrl.signal });
+        const data = await res.json();
+        return data && data.ok ? data : null;
+      } catch {
+        return null;
+      } finally {
+        clearTimeout(timer);
+      }
+    }
+
+    function applyRemoteState(code, data) {
+      const remoteState = (data && data.state && typeof data.state === "object") ? data.state : {};
+      state = {
+        ...defaultState(),
+        ...remoteState,
+        codigo_partida: code,
+        lang: data?.session?.idioma || remoteState.lang || state.lang,
+        rev: Math.max(Number(remoteState.rev) || 0, Number(data?.session?.rev) || 0),
+        updatedAt: Math.max(Number(remoteState.updatedAt) || 0, Number(data?.session?.updated_at_ms) || 0),
+        pendingSync: false,
+        cloudSynced: true
+      };
+      recalcXpAndBadges();
+      saveState();
+      pendingConflict = null;
+      document.getElementById("conflictBox").classList.remove("open");
+      renderAll();
+    }
+
+    function hasMeaningfulProgress(s) {
+      return Boolean(s?.person) || Object.keys(s?.evidence || {}).length > 0 || Object.values(s?.checkedTasks || {}).some(Boolean) || Object.values(s?.closedMissions || {}).some(Boolean);
+    }
+
+    async function hydrateFromCloud(code, isManualJoin = false) {
+      const data = await fetchRemoteSession(code);
+      if (!data) return false;
+      const remoteState = (data.state && typeof data.state === "object") ? data.state : {};
+      const remoteRev = Math.max(Number(remoteState.rev) || 0, Number(data?.session?.rev) || 0);
+      const remoteTs = Math.max(Number(remoteState.updatedAt) || 0, Number(data?.session?.updated_at_ms) || 0);
+      const localRev = Number(state.rev) || 0;
+      const localTs = Number(state.updatedAt) || 0;
+      const sameCodeLocal = state.codigo_partida === code && hasMeaningfulProgress(state);
+
+      if (!sameCodeLocal || isManualJoin && !hasMeaningfulProgress(state)) {
+        applyRemoteState(code, data);
+        return true;
+      }
+      if (remoteRev > localRev || (remoteRev === localRev && remoteTs > localTs + 2000)) {
+        if (state.pendingSync) {
+          pendingConflict = { code, data };
+          document.getElementById("conflictBox").classList.add("open");
+          return false;
+        }
+        applyRemoteState(code, data);
+        return true;
+      }
+      if (localRev > remoteRev || (localRev === remoteRev && localTs > remoteTs + 2000)) {
+        sendAutosaveNow("resincronizar_local", "hidratacion");
+      }
+      return true;
+    }
+
     async function sendAutosaveNow(logEvent = "", origen = "autosave") {
       saveState(); renderSessionBox();
-      const badge = document.getElementById("cloudSaveBadge");
-      if (!state.codigo_partida) { badge.textContent = I18N[state.lang].badgeLocal; badge.className = "badge"; return; }
+      if (!state.codigo_partida) return;
+      if (typeof navigator !== "undefined" && navigator.onLine === false) {
+        state.pendingSync = true; saveState(); syncCloudBadge(); return;
+      }
       try {
-        await postApiNoCors({ action: "autosave", codigo_partida: state.codigo_partida, alias_jugador: state.alias_jugador || "Jugador/a", centro_contexto: state.centro_contexto || "", idioma: state.lang, figura: state.person?.name || "", xp: state.xp, state, log_event: logEvent, origen });
-        badge.textContent = I18N[state.lang].badgeSaved; badge.className = "badge ok";
-      } catch { badge.textContent = I18N[state.lang].badgeLocal; badge.className = "badge"; }
+        await postApiNoCors({
+          action: "autosave",
+          codigo_partida: state.codigo_partida,
+          alias_jugador: state.alias_jugador || "Jugador/a",
+          centro_contexto: state.centro_contexto || "",
+          idioma: state.lang,
+          figura: state.person?.name || "",
+          xp: state.xp,
+          rev: state.rev || 0,
+          updatedAt: state.updatedAt || Date.now(),
+          state,
+          log_event: logEvent,
+          origen
+        });
+        state.pendingSync = false;
+        state.cloudSynced = true;
+        saveState();
+        syncCloudBadge();
+      } catch {
+        state.pendingSync = true;
+        saveState();
+        syncCloudBadge();
+      }
     }
 
     function scheduleAutosave(logEvent = "", origen = "autosave") {
@@ -865,21 +1007,31 @@
       const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
       let code = "FIL-"; for (let i = 0; i < 4; i++) code += chars[Math.floor(Math.random() * chars.length)];
       state.alias_jugador = alias; state.centro_contexto = centro; state.codigo_partida = code;
+      touchRevision(true);
       const u = new URL(window.location.href); u.searchParams.set("partida", code); history.replaceState({}, "", u.toString());
       await sendAutosaveNow("crear", "codigo");
+      renderAll();
     });
 
     document.getElementById("btnJoinCode").addEventListener("click", async () => {
       const code = (document.getElementById("joinCodeInput").value || "").trim().toUpperCase();
       if (!code) return;
-      try {
-        const res = await fetch(`${API_URL}?action=session&code=${encodeURIComponent(code)}`, { cache: "no-store" });
-        const data = await res.json();
-        if (data && data.ok) {
-          state = { ...defaultState(), ...(data.state || {}), codigo_partida: code, lang: data.session?.idioma || state.lang };
-          recalcXpAndBadges(); saveState(); renderAll();
-        }
-      } catch {}
+      state.codigo_partida = code;
+      const u = new URL(window.location.href); u.searchParams.set("partida", code); history.replaceState({}, "", u.toString());
+      await hydrateFromCloud(code, true);
+      renderSessionBox();
+    });
+
+    document.getElementById("btnUseCloudState").addEventListener("click", () => {
+      if (!pendingConflict) return;
+      applyRemoteState(pendingConflict.code, pendingConflict.data);
+    });
+    document.getElementById("btnKeepLocalState").addEventListener("click", async () => {
+      pendingConflict = null;
+      document.getElementById("conflictBox").classList.remove("open");
+      touchRevision(true);
+      await sendAutosaveNow("resolver_conflicto_local", "conflicto");
+      renderAll();
     });
 
     document.getElementById("btnCopyMagicLink").addEventListener("click", async () => {
@@ -890,18 +1042,9 @@
       el.style.display = "block";
     });
     document.getElementById("btnSaveNowCloud").addEventListener("click", () => sendAutosaveNow("guardar_manual", "ui"));
-    document.getElementById("btnExportJson").addEventListener("click", () => {
-      const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
-      const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "expediente_fil_histories.json"; a.click();
-    });
-    document.getElementById("btnImportJson").addEventListener("click", () => document.getElementById("fileInput").click());
-    document.getElementById("fileInput").addEventListener("change", async e => {
-      const f = e.target.files?.[0]; if (!f) return;
-      state = { ...defaultState(), ...JSON.parse(await f.text()) };
-      recalcXpAndBadges(); saveState(); renderAll();
-    });
     document.getElementById("btnClearPc").addEventListener("click", () => {
-      localStorage.removeItem(STORAGE_KEY); state = defaultState();
+      localStorage.removeItem(STORAGE_KEY); state = defaultState(); pendingConflict = null;
+      document.getElementById("conflictBox").classList.remove("open");
       const u = new URL(window.location.href); u.searchParams.delete("partida"); history.replaceState({}, "", u.toString());
       renderAll();
     });
@@ -940,7 +1083,7 @@
         notas_moderacion: `Maps Copy Link: ${ev43.link || "-"} | Slicer: ${ev24.slicerEst || "-"} (${ev24.slicerCost || "-"}) | Bitácora: ${ev44.note || "-"} | XP: ${state.xp}`
       };
       await postApiNoCors(payload);
-      state.id_propuesta = payload.id_propuesta; state.enviado = true;
+      state.id_propuesta = payload.id_propuesta; state.enviado = true; touchRevision(true);
       await sendAutosaveNow("enviar_buzon", "cierre");
       if (!coords.empty && !coords.valid) {
         msg.textContent = I18N[state.lang].msgCoordsWarn; msg.className = "status-msg warn"; msg.style.display = "block";
@@ -949,6 +1092,9 @@
       }
     });
 
+    window.addEventListener("online", () => { if (state.codigo_partida && state.pendingSync) sendAutosaveNow("reintento_online", "red"); });
+    document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden" && state.codigo_partida && state.pendingSync) sendAutosaveNow("visibilidad", "red"); });
+
     (async function boot() {
       refreshSuggestedOrder(); renderAll();
       try {
@@ -956,7 +1102,14 @@
         if (r.ok) { const d = await r.json(); if (Array.isArray(d.excluded) && d.excluded.length) catalogExcluded = d.excluded; if (Array.isArray(d.suggested) && d.suggested.length) catalogSuggested = d.suggested; refreshSuggestedOrder(); renderSuggested(); renderExcluded(); }
       } catch {}
       const code = new URLSearchParams(location.search).get("partida");
-      if (code) { state.codigo_partida = code.trim().toUpperCase(); renderSessionBox(); }
+      if (code) {
+        const normCode = code.trim().toUpperCase();
+        state.codigo_partida = normCode;
+        renderSessionBox();
+        await hydrateFromCloud(normCode, false);
+      } else if (state.codigo_partida && state.pendingSync) {
+        sendAutosaveNow("arranque_pendiente", "red");
+      }
     })();
   </script>
 </body>
